@@ -1,0 +1,6 @@
+work/
+.DS_Store
+__pycache__/
+*.pyc
+out_*.txt
+publish-report.md
