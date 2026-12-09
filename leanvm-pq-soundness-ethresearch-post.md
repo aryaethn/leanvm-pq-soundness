@@ -1,6 +1,6 @@
 # Post-quantum soundness of leanVM: a 58-bit bound in a two-oracle QROM, and what is still open
 
-*Draft for feedback. Analysis at leanVM commit `ca09ce81` (2026-12-08). A full write-up for ePrint is in preparation: [link].*
+*Draft for feedback. Analysis at leanVM commit `ca09ce81` (2026-12-08). Working draft, scripts and reports: https://github.com/aryaethn/leanvm-pq-soundness. An ePrint version is in preparation.*
 
 ## TL;DR
 
@@ -110,7 +110,7 @@ The route is CDHZ's Thm. 11.3: straight-line knowledge soundness of BCS for inte
     - prover moves keep the state;
     - a group moves it from 0 to 1 with probability at most the certificate's $\varepsilon(h)$;
     - acceptance with no good list-decoding candidate is an escape.
-  - That is 97 theorems, with no `sorry` and only standard axioms: [link to branch or PR].
+  - That is 97 theorems, with no `sorry` and only standard axioms: https://github.com/aryaethn/leanVM/blob/fa8ac52eba602f13874bc84b629cae4094363dcb/formal/lean_vm/LeanVM/Protocol/PQBridge.lean.
   - One correction came out of the formalization. The certificate's doom holds at the first commitment *always*, so the extractor's failure has to enter through the last group, not the first.
 
 **What is machine-checked and what is on paper:**
@@ -160,7 +160,7 @@ The route is CDHZ's Thm. 11.3: straight-line knowledge soundness of BCS for inte
 
 Something like:
 
-> 125-bit soundness in the ROM (Lean). Post-quantum: about 58-bit knowledge soundness proved against quantum adversaries in a two-oracle model (transcript and Keccak-256 as independent random oracles) [link]; 62 bits is the generic Grover ceiling, not a proved bound. A proof for the single-permutation setting is open.
+> 125-bit soundness in the ROM (Lean). Post-quantum: about 58-bit knowledge soundness proved against quantum adversaries in a two-oracle model (transcript and Keccak-256 as independent random oracles) https://github.com/aryaethn/leanvm-pq-soundness; 62 bits is the generic Grover ceiling, not a proved bound. A proof for the single-permutation setting is open.
 
 ## 8. Open problems, and where help would be useful
 
@@ -172,7 +172,7 @@ Something like:
 4. **Closing the AROM gap** for the node relation.
 5. **Tighter constants.** The 4.3 bits between 58 and 62 come from CDHZ's factor 320. Is it inherent to state restoration with quantum queries?
 
-Comments, corrections and collaborators are very welcome. The coordination issue in the leanVM repository is [link].
+Comments, corrections and collaborators are very welcome. The coordination issue in the leanVM repository is https://github.com/leanEthereum/leanVM/issues/1056.
 
 ## References
 
