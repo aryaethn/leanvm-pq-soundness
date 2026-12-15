@@ -10,6 +10,8 @@
 
 ## 0. TL;DR
 
+- **New in v0.10 (2): Theorem A_II is proved on paper** (§7.9). Q2-II is composed with the Merkle part directly, with one partition over both databases, because CDHZ's Thm. 11.3 cannot be used as a black box. At `main` it gives **59.84 bits** ($\le 1$ up to $t = 2^{59.84}$; 60.71 with the constant 24), the same as Theorem A_I. It holds in the model Lean's own classical bound `soundnessErrorAS` uses: a random oracle for Keccak-256 and a random function on states. Four steps are [I]; two of them only size a $2^{-70}$ term. What is left for a statement about the deployed permutation is the transfer from the permutation to that model (Q-transfer), or Q1 with Q2-P.
+- **New in v0.10 (1): O1 to O5 hold at `main`** (§6.8, task L16). Every Lean fact they use is present on `pq-bridge-main`, and $\Pi_1$ loses its nonce.
 - **New in v0.10: the headline is re-pinned to leanVM `main`** (`bc52cb9742`, after PR #1160; from `l15-report.md`) [V: script v0.10, Sections 1f and 5c].
   - **Theorem A_I at main: $\le 1$ up to $t = 2^{59.84}$** ($\le 1/2$ up to $2^{59.34}$). With the constant 24 (provisional) it is $2^{60.71}$. The Grover ceiling is $2^{63.65}$. Recursion at depths 1, 2 and 3: 57.80, 55.79 and 53.79 bits.
   - **Why it moved.** Every group is now held to $2^{-128}$ after its grind (`anyCert_bound`), instead of $2^{-125}$. The only grind left is 17 bits before each WHIR query message, and Lean's 64-bit grind cap is never reached. The field is 192 bits, so $r_{\min} = 192$.
@@ -22,7 +24,7 @@
   - **Result.** The state-restoration error is $C(T_g+1)T_g\,\varepsilon^*$ plus terms below $2^{-114}$ at $t = 2^{58}$, where $T_g = t + V_g$ and $V_g$ counts the verifier's nonzero-rate calls. Chain lengths do not enter the leading term. $C = 80$ is CDHZ's constant.
   - **The idea.** Squeeze links and zero absorb blocks are exactly the calls with zero rate. Hold that half of the function fixed, as CDHZ's Lemma 6.7 holds the other rounds' oracles fixed, and compress only the other half. Then each group's outputs are a function of one compressed value, the output at its start. No partial chain ever sits in the compressed database, so the obstacle of §7.6 disappears. The price is a concentration term, $2^{-114.4}$ at $t = 2^{58}$.
   - **What remains:**
-    - composition with CDHZ Thm. 11.3 (**Q2-comp**); if it holds, Model II gives the same 58.34 bits as Model I;
+    - composition with CDHZ Thm. 11.3 (**Q2-comp**; done on paper in v0.10, §7.9);
     - the permutation case (**Q2-P**), where the split fails.
   - **Versus the Lean target:** the leading term has $t + V_g$ where the target has $t + k$, and there is one extra square-root term. Suggested target changes are in §7.8.
 - **Provisional: 59.21 bits with the sharper commutator constant (§6.7).**
@@ -40,7 +42,7 @@
 - **Third amendment: two findings from the agents.**
   - **Lean check of Q2-II.** Lemma A, Lemma D Claims 1 and 2, and Claim 3's counting are machine-checked. **Claim 2 was false as written**: it needs hypothesis (shape), that a group's number of extra blocks does not depend on the move. leanVM meets it by L10 [I]. Theorem Q2-II now assumes it (§7.8).
   - **leanVM `main` moved** (§1, "Pin"). PR #1160 (2026-12-13) switched to a 192-bit field and plain WHIR, and set the per-group target to $2^{-128}$, with grind credit capped at 64 bits. The README now says "128-bit ROM (64-bit QROM)". Everything in this draft is pinned to `ca09ce81`. With $\varepsilon^* = 2^{-128}$ and the other parameters held, Theorem A_I gives **59.84 bits** (60.71 with constant 24); the Grover ceiling is 63.65. The README's 64 bits is above both. Re-pinning is task L15.
-- **Headline: 59.84 bits in Model I at leanVM `main` (`bc52cb9742`); 58.34 at `ca09ce81`.**
+- **Headline: 59.84 bits at leanVM `main` (`bc52cb9742`), in Model I (Theorem A_I) and in Lean's two-oracle model (Theorem A_II, four [I] steps); 58.34 at `ca09ce81`.**
 
 - **New in v0.8: L10 is in, and Theorem A_I in Model I is proved.** All five bridging obligations O1 to O5 are done, and the bound is **58.34 bits** (knowledge soundness). Only L9 is left, and it is formalization only.
   - **Tree shapes [V: L10].** Every tree's depth and leaf size are functions of the eight announced scalars, the bytecode length and constants, and all of these are absorbed before the tree's root. The proof has no length fields. So O4 step (j) holds, and there is no protocol finding.
@@ -153,6 +155,8 @@
   - The README's "64-bit QROM" is 4.2 bits above the proved figure and 0.35 bits above the Grover ceiling; it is half the ROM figure, a heuristic rather than a proved bound [I]. leanVM's own `formal/LIMITATIONS.md` says "Classical adversaries only, no quantum security" [V].
 
 **v0.10 changes:**
+- **L16 (§6.8):** O1 to O5 re-checked at main.
+- **Theorem A_II (§7.9):** the direct proof, replacing v0.9's "route proposed". Script Section 5d (`theorem_A_II_direct`).
 - **Re-pin to main (L15):** TL;DR, the "Pin" table above, §7.8's numbers at main, §9's table, and tasks L15 (done), L16 and Py4 (§11). Script v0.10: `Q2II_MAIN` and Section 5c.
 
 **v0.9 changes:**
@@ -723,6 +727,27 @@ $$\kappa_{KS}(t) \le 320(t+k+1)(t+k)\kappa^* + \frac{4(t+k+1)k}{2^{r_{\min}}} + 
 
 - **The headline stays 58.34 bits** until the substitution is confirmed.
 
+### 6.8 O1 to O5 at leanVM `main` (task L16, new in v0.10)
+
+**Result.** All five obligations hold at `main` (`bc52cb9742`). Their Lean facts exist under the same names on branch `pq-bridge-main`, which builds with no `sorry` [V: names located in the worktree on 2026-12-15; build from `l15-report.md` §5]. One definition simplifies: there is no grind before the first challenge, so $\Pi_1$ has no nonce.
+
+| ID | What it needs | At `main` |
+|---|---|---|
+| O1 | Plain messages are commitments under $\mathsf{Id} \times \mathsf{MT}$ | Holds. Scalars are now 24 B, and a root is a 32 B digest absorbed as two scalars (`transcript.rs:171-179`). Both are still plain messages or Merkle commitments [V: L15 §1]. |
+| O2 | One transcript oracle equals per-group oracles (H1 to H3) | Holds. `fits_leanVmVerifierProgram` (`PQBridge.lean:722`), `same_sizes_same_skeleton` (`:729`), `stream_unique` (`:584`) and `group_start_along` (`:1094`) are present [V]. Every group start has a nonzero rate in all 7 measured runs [V: L15 §1, measured], and Lean tracks `pending ≠ []` at group starts (`Compile/Rom/Final.lean:1070`) [V]. |
+| O3 | Statement binding through $\mathrm{IV} = H(\mathsf{tag}\,\|\,\mathsf{bytecode})$ | Unchanged (`bytecode.rs:40-47`; 493,448 Keccak-f calls) [V: L15 §4]. |
+| O4 | One shared Merkle oracle; every tree's shape fixed before its root | Holds. Shapes are functions of `(stack_log, log_inv_rate, layout)`, fixed before each root (`whir.rs:247-251`, `lib.rs:273-292`) [V: static, L15 §3]. $k_c = 6$ trees, 7 with the IV. Deeper leaves are now 384 B (3 calls). |
+| O5 | The Lean certificate gives CDHZ's relaxed RBR knowledge soundness | Holds with $\kappa^* \le 2^{-128}$. `KState` (`PQBridge.lean:1257`), `kstate_prover_move` (`:1539`), `kstate_group` (`:1608`), `accept_not_doomed_of_not_good` (`:1405`), `D_at_first_commit'` (`:905`), `node_at_C0` (`:1332`) and `no_challenge_C0` (`:1353`) are present [V]. `kstate_group` bounds a group's escape by the certificate's $\varepsilon(h)$, and `anyCert_bound` (`Sound/Statements.lean:532`) gives $2^{-\min(b,64)}\varepsilon(h) \le 2^{-128}$ [V]. |
+
+**Changes inside O5.**
+- **$\Pi_1$.** The root's OOD point now takes no grind (`lib.rs:163-165`) [V: L15 §2]. So $\Pi_1$ is the eight announced sizes plus the first commitment $W$, with no nonce, and the first group is the OOD point. v0.5's note about splitting $\Pi_1$ at $W$ (L8 deviation 1) no longer arises.
+- **Grinding.** Lemma G is now applied only to the five WHIR query groups, 17 bits each. Their escape bound before grinding is at most $2^{-111}$, so $2^{-128}$ after [V: L15 §2]. Lean's 64-bit grind cap is never reached, since `grindBits ≤ 17` (`Sound/Moves.lean:284`) [V].
+- **Merged groups.** Lemma C1 needs every group-start history to end in a nonzero block, which O2's row covers. Main's multi-call groups (L15 §2) are Lean groups with their own bounds. The public $r_m$ group now has 9 calls (error $9L/|E|$), and each bus GKR $y$ shares a group with the next combiner (3 calls, $4L/|E|$) [V: L15 §2].
+
+**Not machine-checked** [I]:
+- (shape) at `main` rests on a static check of every read's count;
+- the link from `Compile.run` to the sponge model (L9) is still open, as at `ca09ce81`.
+
 ---
 
 ## 7. Theorem A_P (QRPM: one two-sided permutation)
@@ -934,7 +959,7 @@ $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}
 - If the extracted witness fails while the output relation holds, Def. 3.6 gives a round where $\mathsf{KState}$ goes from 0 to 1, with grinding passed there. This is how Thm. 6.10's proof uses its relation $R_{\text{RRBR}}$ in place of $R_{\text{RBR}}$ [V: CDHZ pp. 46 to 47].
 - Steps 1 to 6 above use only two facts about "escaping": it is a classical predicate of the context and the group's outputs, and each move's set $B$ has density at most the per-group error. Both hold for $\mathsf{KState}$.
 - So the same partition, with "escaping" read as a $\mathsf{KState}$ flip, gives the bound. ∎
-- leanVM's $\mathsf{KState}$ is `KState` in `PQBridge.lean`, and `kstate_group` gives $\kappa^* = 2^{-125}$ per group (§6.3). In the standalone Model II statement there is no Merkle oracle, so the IOR strings are part of the claim, as in CDHZ's Def. 6.4. Composing with the Merkle oracle is Q2-comp (§7.9).
+- leanVM's $\mathsf{KState}$ is `KState` in `PQBridge.lean`, and `kstate_group` gives $\kappa^* = 2^{-125}$ per group at `ca09ce81` and $2^{-128}$ at `main` (§6.3, §6.8). In the standalone Model II statement there is no Merkle oracle, so the IOR strings are part of the claim, as in CDHZ's Def. 6.4. Composing with the Merkle oracle is Q2-comp (§7.9).
 
 **Numbers** [V: script v0.9, Section 5]. Parameters:
 - $V_g, L \le 2^{13}$ [I: both are below the transcript's share of the measured verifier calls, $499{,}938 - 493{,}448 = 6{,}490$];
@@ -950,12 +975,12 @@ Results:
   - cycles $2^{-428.7}$;
   - everything else $2^{-576}$ or smaller.
 - On its own, Theorem Q2-II stays $\le 1/2$ up to $t = 2^{58.84}$ ($C = 80$), or $2^{59.71}$ ($C = 24$, provisional). That matches Model I's $\kappa^{sr}$: replacing a prefix oracle per history by one duplex over one function costs nothing visible.
-- **Theorem A_II, conditional on Q2-comp** (CDHZ Thm. 11.3 with Q2-II's knowledge form for $\kappa^{sr}$, Merkle terms as in §6.6): 58.34 bits at $C = 80$ and 59.21 at $C = 24$. These equal Theorem A_I's to two decimals. The extra Fiat-Shamir terms total $2^{-112.4}$ at $t = 2^{58}$.
+- **Theorem A_II** (v0.9 computed it as CDHZ Thm. 11.3 with Q2-II's knowledge form for $\kappa^{sr}$; v0.10 proves it directly, §7.9, with the same numbers): 58.34 bits at $C = 80$ and 59.21 at $C = 24$. These equal Theorem A_I's to two decimals. The extra Fiat-Shamir terms total $2^{-112.4}$ at $t = 2^{58}$.
 - **At main** [V: script v0.10, Section 5c; parameters `Q2II_MAIN`: $\varepsilon^* = 2^{-128}$, $m_{\max} = 34$, $L = 33$, $V_g < 2^{11}$, $M = 2^{24}$]: Theorem Q2-II is $\le 1$ up to $2^{60.84}$ ($2^{61.71}$ with $C = 24$), and its lower-order terms are $2^{-130.4}$ at $t = 2^{58}$. The shorter zero-rate runs let $M$ drop to $2^{24}$. The conditional Theorem A_II gives 59.84 bits (60.71), again equal to Theorem A_I.
 
 **What this does not give.**
 - **The permutation case (Q2-P, open).** In a permutation, the zero-rate inputs' outputs are not independent of the others' (all outputs are distinct), and inverse queries reach both halves. So the split behind Lemma A fails.
-- **Composition (Q2-comp, open; §7.9).** Theorem Q2-II is standalone state restoration, like Lean's standalone Q2. CDHZ's Thm. 11.3 does not compose with it as a black box: its reduction reads the tuple of commitments from each Fiat-Shamir query's input, which a duplex query does not contain. §7.9 locates the step and proposes a direct proof.
+- **Composition (§7.9).** Theorem Q2-II is standalone state restoration, like Lean's standalone Q2. CDHZ's Thm. 11.3 does not compose with it as a black box, because its reduction reads the tuple of commitments from each Fiat-Shamir query's input, which a duplex query does not contain. §7.9 proves the composed Theorem A_II directly, with four [I] steps.
 
 **Comparison with the Lean target** (`q2_duplex_state_restoration_qrom_target`, `cc9eba7`). Three differences:
 1. **Leading term.** Mine is $C(T_g+1)T_g\,\varepsilon^*$ with $T_g = t + V_g$; the target has $c_1(t+k+1)(t+k)$ with a universal $c_1$. The difference is the verifier's own nonzero-rate calls (extra absorb blocks): Cor. 5.8 charges each like an adversary query. Chain lengths still do not enter. For leanVM the two differ by a factor of about $1 + 2^{-44}$.
@@ -969,7 +994,7 @@ Results:
 - That two-oracle model is Model II. Model I, where the transcript is a prefix oracle per history, is one abstraction further.
 - So the quantum programme splits more cleanly than in v0.8 [I]:
   - **Model II, Fiat-Shamir part:** Theorem Q2-II, done here.
-  - **Model II, composition:** Q2-comp, open. With it, Theorem A_II is the quantum counterpart of `soundnessErrorAS`.
+  - **Model II, composition:** Q2-comp, done on paper in v0.10 (§7.9). Theorem A_II is the quantum counterpart of `soundnessErrorAS`.
   - **QRPM to Model II:** a quantum `keccak256_transfer2` under the same duplex discipline, open. Call it Q-transfer. Quantum indifferentiability results of this kind so far are either blocked (ACMT, PR #760) or loose, so the direct route (Q1 with Q2-P) may still give the better number.
 
 **Why not CMSZ19 (route A of v0.8's plan)** [V: §2.3]:
@@ -977,33 +1002,88 @@ Results:
 - Its simulator rebuilds the sponge graph with extra random-oracle queries, which would change the query count fed into Thm. 6.9.
 - The split above reaches CDHZ's leading term directly.
 
-### 7.9 Q2-comp: composing Theorem Q2-II with CDHZ's BCS theorem [OPEN; the obstacle located, a route proposed]
+### 7.9 Theorem A_II: Q2-II composed with the Merkle part, by a direct proof [proved here on paper, new in v0.10; four steps marked [I]]
 
-**Question.** Does CDHZ's Thm. 11.3 hold when the Fiat-Shamir oracle is the duplex over one random function (Model II) instead of CDHZ's prefix oracles $f_i^{FS}$? If it does, Theorem A_II is proved, and it is the quantum counterpart of Lean's `soundnessErrorAS` (§7.8).
+**Why CDHZ's Thm. 11.3 cannot be used as a black box** [V: CDHZ pp. 49 to 50 and 82 to 84].
+- Thm. 11.3 rests on Lemma 11.6. Its first hybrid, Lemma 11.10, answers every Fiat-Shamir query through Construction 11.9, step 2c. That step applies `MultiExtract` to the tuple of commitments $tic$ held *in the query's input register*. Def. 7.2's $\mathsf{Record}(U)$ is built the same way.
+- A duplex query is one 1600-bit state holding at most one root. A reduction cannot recover the earlier roots either. That would mean following the path through earlier starts, whose outputs live in the game's database [I].
+- So the proof below does not go through CDHZ's state-restoration game. It bounds the Fiat-Shamir part inside the BCS proof, with one partition over both databases.
 
-**Answer: not as a black box.** The exact step:
-- Thm. 11.3 rests on Lemma 11.6, whose first hybrid is **Lemma 11.10** ($G_0 \to G_1$, which costs $4\kappa_{\text{online}} + 2q_V^2\kappa_{\text{com}}$). There, every Fiat-Shamir query is answered by the IOR state-restoration game through **Construction 11.9, step 2c**. The reduction applies `MultiExtract` to the tuple of commitments $tic$ that sits *in the query's input register*, then queries the game's oracle on $(tic, \text{extracted strings}, x, \text{salts})$ [V: CDHZ pp. 82 to 84, the unitary $U^{sr}$].
-- Def. 7.3's online-extraction game is phrased the same way. Its recording interface $\mathsf{Record}(U)$ is controlled on $|tic\rangle$ in the query register $X$ [V: CDHZ Def. 7.2, pp. 49 to 50].
-- In the duplex, a query input is one 1600-bit state. It carries at most one root, in lanes 0, 1, 4 and 5, plus the capacity [V: report A6]. Every earlier root is implicit in the path through the oracle's own database.
-- **The obvious repair fails.** A reduction could try to decode the path to a start inside its own simulation, using Lemma D(2), which says untangled paths are unique. But in $G_1$ the outputs of earlier starts are values of the game's oracle. They sit in the game's database, which the reduction cannot read. Following the path through an earlier start needs exactly those values [I].
+**Setting.**
+- Model II: the transcript runs on $f = (g, h)$ (§7.8), with $h$ fixed and $g$ compressed (database $D_g$).
+- Keccak-256 is one shared compressed oracle $H$ for every Merkle tree and the IV (database $D_{VC}$, as in O3 and O4).
+- The IOR has relaxed round-by-round knowledge soundness with knowledge state $\mathsf{KState}$ and per-group error $\kappa^*$ (O5), and satisfies (shape).
 
-**Proposed route: a direct proof with one partition over both databases** [I as a whole; its pieces marked].
-1. **Skip the IOR state-restoration game.** Bound the Fiat-Shamir part of Lemma 11.6 directly, as in the proof of Theorem Q2-II, with $h$ fixed and the nonzero-rate half $g$ compressed. The Merkle oracle $H$ keeps its own compressed database $D_{VC}$, as in CDHZ.
-2. **Joint partition.** $(D_g, D_{VC}) \in P^{(1)}$ if $D_g$ is tangled (Lemma D), or some $D_g$-valid prefix ends at a recorded start $x$ whose group flips $\mathsf{KState}$ from 0 to 1. Here the IOR strings are $\mathsf{MultiExtract}(tic, D_{VC})$, and $tic$ is the list of roots absorbed along the prefix.
-3. **Lemma E (blockwise commutator)** [proved here]. Let $M$ be the purified measurement of a partition of pairs $(D_g, D_{VC})$, and let $O_g$ act on $D_g$ only. Both are block diagonal in the basis of $D_{VC}$. So $\|[M, O_g]\|$ is the largest of its blocks, and Cor. 5.6 applied in each block gives $\|[M, O_g]\|^2 \le C \max_{D_{VC}} I(P|_{D_{VC}})$. The same holds for $O_H$, with blocks indexed by $D_g$. ∎
-4. **Flip probabilities, both classical and both already computed.**
-   - A $g$-query, with $D_{VC}$ fixed: Lemma D(3), with escape read as a $\mathsf{KState}$ flip ($\kappa^* + \eta$).
-   - An $H$-query, with $D_g$ fixed: it can change the extraction of some $tic$ along a valid prefix. An untangled $D_g$ has at most one prefix per recorded start, so at most $T_g$ tuples are live, each with at most $k_c$ roots. This is the count in O4's shared-oracle online instability, $(j\,k_c + 2t)/2^\sigma$ with $j \le T_g$ [I: the same counting as §6.5 (c)].
-5. **Assembly.** Cor. 5.8 sums over both interfaces. The Fiat-Shamir term becomes $C(T_g+1)T_g(\kappa^* + \eta)$, and the $H$-flip term plays the role of $\kappa_{\text{online}}$. CDHZ's later hybrids, Lemmas 11.12 to 11.15, concern $H$ and the opened positions; they would be re-checked for the change of $G_1$, not re-derived [I].
+**The extractor** (item (c) of v0.9). $E(cx, \pi, cw', tr)$:
+1. Let $tic$ be the IV commitment and every root in $\pi$, in absorption order.
+2. Query $U_{\mathsf{MultiExtract}}$ once on $|tic\rangle$, to get the IOR strings $(\Pi_i)$ (Construction 11.8, steps 4 to 6).
+3. Read the challenges $vr_i$ from the verifier's replay trace $tr$: group $i$'s outputs, then the challenge extraction.
+4. Run Thm. 6.10's extractor: $w_{i-1} \leftarrow E_{\text{RRBR}}(x, (\Pi_1, vr_1, \dots, \Pi_i, vr_i), w_i)$ for $i = k, \dots, 1$, from $w_k := w'$. Output $w_0$.
 
-**What this would give.** About $2^{-70.7}$ for the $H$-flip term at $t = 2^{58}$, the size of today's $\kappa_{\text{online}}$, and otherwise the numbers of §7.8: 58.34 bits at $C = 80$, 59.21 at $C = 24$ [I].
+Its running time is that of Construction 11.8.
 
-**What remains to make it a theorem.**
-- (a) Write the joint partition's flip analysis in full, including that $\mathsf{KState}$ uses the extraction *at the time the start is queried*. This is the content of $\kappa_{\text{online}}$ in CDHZ.
-- (b) Re-check Lemmas 11.12 to 11.15 against the new $G_1$.
-- (c) State the extractor. It is Construction 11.8, with the challenges read from the replay instead of from $\mathsf{Record}$.
+**Hybrids** (item (b) of v0.9).
+- $G_0$: the real game. The prover queries $g$, $h$ and $H$. The verifier replays the duplex and checks the Merkle openings against $H$. Then $E$ runs.
+- $G_0 \to G_1$: the verifier checks the opened answers against the extracted strings instead of $H$. As in CDHZ, this costs offline extractability, plus commuting the extraction past the verifier's $q_V$ queries ($2q_V^2\kappa_{\text{com}}$, Lemma 11.10's accounting) [I4].
+  - The reduction is Construction 11.13 with two steps replaced. Step 2(c) becomes "answer $f$-queries from a locally held compressed $g$ and the fixed $h$". Step 6 becomes "replay the duplex locally" [I1: by inspection; these are Construction 11.13's only Fiat-Shamir-specific steps].
+  - No Fiat-Shamir query now triggers an extraction, so the reduction's `MultiExtract` mass is $w_{\mathsf{MultiExtract}} + 1$, not $w_{\mathsf{MultiExtract}} + 2w_{FS} + 1$.
+- $G_1 \to G_2$: extraction correctness ($\kappa_{\text{extract}}$), with the same change to the reduction (Lemma 11.14) [I1].
+- **$G_2$ wins** if the IOR verifier accepts the extracted strings with the replayed challenges and $E$'s witness fails.
 
-Lean's classical proof meets the same issue and handles it with a logged permutation transcript (`pathsOf_ideal2`, `Keccak.lean:350`, per L13 §5). That has no quantum analogue.
+**The joint partition** (item (a) of v0.9). Fix $h$. For a database pair $(D_g, D_{VC})$:
+- For a $D_g$-valid prefix $p$ (§7.8), $tic(p)$ is the IV commitment and the roots absorbed along $p$.
+- $p$ is **escaping** if it ends at a recorded start $x$ of group $i$ and the group flips $\mathsf{KState}$ from 0 to 1. The flip is judged with outputs $\Phi_h(D_g(x))$, at the context $p$ determines, with strings $\Pi := \mathsf{MultiExtract}(tic(p), D_{VC})$.
+- $P^{(1)}$: $D_g$ is tangled, or some $D_g$-valid prefix is escaping. $P^{(2)}$ is the complement.
+- **No extraction "at query time" is needed.** The partition always reads the current $D_{VC}$, and every change of extraction is charged as a flip under an $H$-query (Lemma F). The win event of $G_2$ reads the final extraction, which is the extractor's.
+
+**Lemma E (blockwise commutator)** [proved here]. Let $M$ be the purified measurement of a partition of pairs $(D_g, D_{VC})$. Both $M$ and $O_g$ (which acts on $D_g$ only) are block diagonal in the basis of $D_{VC}$. So $\|[M, O_g]\|$ is the largest of the blocks' commutators, and Cor. 5.6 in each block gives $\|[M, O_g]\|^2 \le C\max_{D_{VC}} I(P|_{D_{VC}})$. The same holds for $O_H$, with blocks indexed by $D_g$. ∎
+
+**Lemma F (flip probabilities)**, for databases of size below $q$:
+- **(g)** With $D_{VC}$ fixed: $I_g \le \varepsilon_h + \rho_{\text{cyc}}(h) + (q(L+2) + s_0 + 1)M_h/\rho$ [proved here]. This is Lemma D(3) verbatim, with escape read as a $\mathsf{KState}$ flip. In a $D_{VC}$-block the strings are fixed, so each move's set $B$ is a fixed classical set of density at most $\kappa^*$.
+- **(H)** With $D_g$ fixed: $I_H \le ((k_c+1)\,|D_g| + 2q)/2^\sigma$ [I2]. An $H$-query changes the partition only by changing the extraction of a live tuple $tic(p)$.
+  - If $D_g$ is tangled, nothing changes.
+  - If not, Lemma D(2) allows at most one prefix per recorded start, so there are at most $|D_g|$ live tuples, each with at most $k_c + 1$ roots (trees and the IV).
+  - The count is O4's shared-oracle online instability $(j\,k_c + 2t)/2^\sigma$ (§6.5) with $j \le |D_g|$.
+- **(sub-tuples)** $\mathsf{MultiExtract}(tic(p), D)$ is the restriction of the extraction of any longer tuple, because Merkle extraction works root by root [I3].
+
+**Proof of Theorem A_II.**
+1. **Hybrids:** $\Pr[G_0] \le \Pr[G_2] + 2\kappa_{\text{offline}} + \kappa_{\text{extract}} + 2q_V^2\kappa_{\text{com}}$.
+2. **Winning implies the bad part.** If $G_2$ wins and the replayed $g$-values are recorded, then $D_{\text{final}} \in P^{(1)}$. By Def. 3.6, a failing extracted witness with an accepting verifier means some group flips $\mathsf{KState}$ at the extracted strings. That group's prefix is $D_g$-valid and escaping.
+3. **Zhandry, then Cor. 5.8.** Zhandry's Lemma 5 for $g$ ($V_g$ pairs), then Cor. 5.8 with the two interfaces and Lemma E, give
+$$\Pr[G_2 \mid h] \le C(q+1)\big[(t+V_g)\,I_g + (t+q_V)\,I_H\big] + \frac{(q+1)V_g}{\Sigma}, \qquad q := t + V_g + q_V,$$
+where $q$ counts the steps that can touch $g$ or $H$ (CDHZ p. 34).
+4. **Average over $h$** as in Theorem Q2-II: $I_g$ becomes $\kappa^* + \eta$, at failure cost $p_{\text{tree}} + 2^{-\lambda}$. The contexts now carry the extracted IOR strings, so $\ell \le 2^{40}$ [I: stacks of at most $2^{30}$ words]. ∎
+
+**Theorem A_II** (knowledge soundness in Model II plus an independent Keccak-256; (shape) assumed). For every $t$-query adversary,
+$$\kappa(t) \le 4\Big[C(q+1)\big((t+V_g)(\kappa^* + \eta) + (t+q_V)\,I_H\big) + \frac{(q+1)V_g}{\Sigma}\Big] + p_{\text{tree}} + 2^{-\lambda} + 4\kappa_{\text{extract}} + 8\kappa_{\text{offline}} + 2q_V^2\kappa_{\text{com}},$$
+with $I_H = ((k_c+1)(t + V_g) + 2(t+q_V))/2^\sigma$.
+- The coefficients 4 and 8 are Thm. 11.3's. Step 1 needs only 1 and 2. CDHZ's 4 comes from Lemma 11.10, which this proof does not use. I keep 4 and 8 as a margin until the hybrids are written out line by line [I].
+- Dropping the 4 on the Fiat-Shamir part would add about one bit.
+
+**Numbers** [V: script v0.10, Section 5d, $k_c = 7$]:
+
+| Pin | $C = 80$: $\le 1/2$ / $\le 1$ | $C = 24$ (provisional): $\le 1$ |
+|---|---|---|
+| leanVM `main` (`bc52cb9742`) | $2^{59.34}$ / $2^{59.84}$ | $2^{60.71}$ |
+| `ca09ce81` | $2^{57.84}$ / $2^{58.34}$ | $2^{59.21}$ |
+
+At `main`, $C = 80$ and $t = 2^{58}$, the terms are:
+- leading $2^{-3.68}$;
+- Merkle offline $2^{-69.68}$;
+- Merkle flips ($I_H$) $2^{-70.36}$;
+- $\eta$ $2^{-120.4}$;
+- everything else below $2^{-160}$.
+
+So Theorem A_II equals Theorem A_I to two decimals.
+
+**What depends on which [I] step.**
+- **I2 and I3** affect only the size of the Merkle-flip term, which is $2^{-70}$ today.
+- **I1 and I4 are structural.** They say CDHZ's Merkle hybrids survive the change of Fiat-Shamir oracle. A gap there would break the proof, not just a term. Both are checks of CDHZ's reductions against this game, not new mathematics.
+
+**What it means.**
+- Theorem A_II holds in the model of Lean's own `soundnessErrorAS`: a random oracle $H$ and a random function $F$ on states (§7.8, L13).
+- So the step from leanVM's classical theorem to a quantum one now hinges only on the transfer from the permutation to $(H, F)$ (Q-transfer). The alternative is the direct permutation route, Q1 with Q2-P.
+- Lean's classical proof meets the same composition issue and handles it with a logged permutation transcript (`pathsOf_ideal2`, `Keccak.lean:350`). That has no quantum analogue.
 
 ---
 
@@ -1031,7 +1111,7 @@ Lean's classical proof meets the same issue and handles it with a logged permuta
 | Theorem A_I at main (`bc52cb9742`) | two independent random oracles, quantum access | proved; bridge rebased (L15), O1 to O5 restatement pending (L16) | **59.8** (60.7 if the constant 24 is confirmed) |
 | Theorem A_I at `ca09ce81` | same | proved (O1 to O5 done; L9 is formalization only) | 58.3 (59.2 if the constant 24 is confirmed, §6.7) |
 | Theorem Q2-II | transcript over one random function, forward quantum access | proved here on paper (§7.8) | $\kappa^{sr} \le 1/2$ up to $2^{58.84}$ |
-| Theorem A_II | Model II plus an independent Keccak-256 | needs Q2-comp | 58.3 (59.2 with constant 24) |
+| Theorem A_II | Model II (Lean's two-oracle model) plus an independent Keccak-256 | proved here on paper (§7.9; four [I] steps) | 59.8 at main, 58.3 at `ca09ce81` (60.7 / 59.2 with constant 24) |
 | Theorem A_P | one permutation with quantum two-sided access (QRPM) | target; needs Q1 and Q2 | 58.3 with CDHZ's constants; 61.0 only with constant 8 |
 | Theorem C, $d = 2$ | Model I under H_rel | union bound | 54.3 |
 | Grover attack | any | attack | ceiling: success 1/2 at $2^{62.15}$ |
@@ -1039,7 +1119,7 @@ Lean's classical proof meets the same issue and handles it with a logged permuta
 
 - **What a leanVM issue could say today:**
   - The best proved post-quantum figure is 58.3 bits, in a two-oracle model like step 1 of the Lean proof. The bridging obligations are all done.
-  - Q2 is proved in a one-random-function model (Model II); its composition with the Merkle part (Q2-comp) is open.
+  - Q2 is proved in a one-random-function model (Model II), and so is its composition with the Merkle part (Theorem A_II, §7.9, four [I] steps).
   - Nothing is proved yet in the permutation model.
   - 62 bits is the attack ceiling, not a proved number.
 - **Context** [V, PR #760]: leanXMSS gets about 59 bits in the QRPM and leanSPHINCS about 52. The proved STARK figure sits about one bit below leanXMSS's.
@@ -1049,8 +1129,8 @@ Lean's classical proof meets the same issue and handles it with a logged permuta
 ## 10. Open problems
 
 - **OP1 = Q1 + Q2-P:** a tight QRPM bound with knowledge soundness. This is the standalone paper. Q2 in Model II is done (§7.8); Q2-P is its permutation version.
-- **Q2-comp (§7.9):** CDHZ Thm. 11.3 with a duplex Fiat-Shamir oracle over one random function. It fails as a black box at Lemma 11.10 (Construction 11.9, step 2c). The proposed route is a direct proof with one partition over both databases (Lemma E is proved; items (a) to (c) remain). This would make Theorem A_II a theorem, the quantum counterpart of Lean's `soundnessErrorAS`.
-- **Q-transfer:** a quantum version of Lean's `keccak256_transfer2` (random permutation to $H$ plus $F$, under the duplex discipline). With Q2-comp it is an alternative to Q1 with Q2-P (§7.8).
+- **Q2-comp, done on paper (§7.9).** Theorem A_II is proved directly, with one partition over both databases. Four steps are [I]: I1 and I4 check that CDHZ's Merkle hybrids survive the change of Fiat-Shamir oracle; I2 and I3 size the Merkle-flip term. It is the quantum counterpart of Lean's `soundnessErrorAS`.
+- **Q-transfer:** a quantum version of Lean's `keccak256_transfer2` (random permutation to $H$ plus $F$, under the duplex discipline). With Theorem A_II it is an alternative to Q1 with Q2-P (§7.8).
 - **Lean target Q2 (QROM):** as stated, it is stronger than Theorem Q2-II in three places (§7.8). Either adjust it or keep it as a conjecture.
 - **OP2:** repair the ACMT route, or prove indifferentiability for a mixed-absorption sponge. This needs a check of whether v0.1's overwrite-sponge (Msponge) bound depends on Lemma 7.6 (task Rd3).
 - **OP3 (closed in v0.7):** O4, shared-oracle Merkle multi-extraction in Model I (§6.5, task Rd6). The online error grows by $(k_c+2)/3$; nothing else changes.
@@ -1082,7 +1162,7 @@ Lean's classical proof meets the same issue and handles it with a logged permuta
 - **Lean (optional).** The Lean `pairUp` and Rust's `next == index ^ 1` agree on ascending, deduplicated positions. L10 inferred this; it is a small Lean lemma.
 
 - **L15, done** (`l15-report.md`): results in §1, "Pin".
-- **L16 (new).** Restate O1 to O5 against main's group list (`l15-report.md` §2): which Lean group carries which round of the IOR, and that `kstate_group` at `εmsg = 2^{-128}` covers every group, including the five 17-bit query groups.
+- **L16, done** (§6.8).
 - **Py4 (new).** Recompute main's WHIR numerators from `scripts/whir-params/gen.py` and the certificate table (`shapeOK_all`), so that $\varepsilon^*$ is a computed value, not Lean's upper bound $2^{-128}$.
 - **L13, done** (`l13-report.md`): results in §7.3 and §7.8. Its seven "not done" items are left open; the only one that matters formally is L14.
 - **L14 (optional).** Is `lanes = 64` reachable at level 0, that is, can the announced sizes make `placed` exceed $63/64 \cdot 2^{n}$ (`layout.rs:586`, `597-599`, `lib.rs:266-282`)? It decides whether a level-0 leaf can replay three transcript calls. Formal only; no attack follows either way.
