@@ -116,3 +116,72 @@ I did **not** get a completed full `lake build`.
 - First attempt: stopped at 2279 s by my disk watchdog (free space under 1.5 GB), at about 9.6k of 9.8k jobs.
 - Second attempt (after disk was freed elsewhere): I stopped it myself at 21 min 29 s, at 10,966 of 11,778 jobs, in the `HashSig` and `LatticeCrypto` stage. The job total keeps growing as modules are discovered, the per-module times there were 20 to 60 s each, and it had logged no errors. I did not wait for the rest because it concerns libraries unrelated to this change.
 - What was built to completion: everything `DuplexSplit.lean` and `DuplexSplitDatabase.lean` import and the two files themselves (`lake build VCVio.Quantum.Oracle.Permutation.DuplexSplitDatabase`, **2 min 11 s** from a warm Mathlib, about 25 s for my two files after that). `VCVio.lean` also imports both files now; the umbrella itself was not rebuilt.
+
+# Second pass: the prefix-level step, the flip statement, Lemma B, and the stacked PR
+
+Draft PR: <https://github.com/Verified-zkEVM/VCVio/pull/1547> (draft, `aryaethn:q2-model2-classical` into `Verified-zkEVM/VCV-io` main). Branch head `90591ef2`, on PR #1509 at `cc9eba74`.
+
+## Result
+
+- **Part 1 done.** The prefix-level step of Claim 3 and the flip statement are proved (`DuplexSplitFlip.lean`).
+- **Part 2 done, with no `sorry`.** B1, B2 and B3 are all proved. `inTree_tail_target` now has a proof, with the statement unchanged.
+- **Part 3 done.** `lake build VCVio` passes (10,197 jobs), and the four files have no `sorry` and no warnings. The two `q2_*_target` statements of #1509 are still `sorry`, as before.
+- **Axioms.** `Lean.collectAxioms` on all 191 theorems of the four files: only `propext`, `Classical.choice`, `Quot.sound`. None uses `sorryAx`.
+- The repo's own checks pass: `check-module-docstrings.py`, `check-expose-boundary.sh`, `check-comment-fences.py`, `check-imports.sh`, `check-doc-names.py`.
+
+## Files
+
+| File | Lines | Content |
+|---|---|---|
+| `DuplexSplit.lean` | 438 + | Lemma A, now with `chainVec`, `squeezeVec_congr`, `duplexChain_eq_chainVec`; absorbing and counting lemmas |
+| `DuplexSplitDatabase.lean` | 1333 | Claims 1 and 2, counting for Claim 3, `Pfx.congr_reading`, `Pfx.valid_of_good`, `PredRel.priorInputs_eq`, `EscCoherent` |
+| `DuplexSplitFlip.lean` (new) | 275 | prefix-level step, `EscapeAt`, flip statement |
+| `RandomFunctionInTree.lean` (new) | 598 | Lemma B (imports Mathlib only; `inTreeOf` moved here) |
+
+**Deviation: four files, not two.** The repo lints files at 1500 lines and says to split. `DuplexSplitDatabase.lean` would have reached 1541. The PR text says so.
+
+## Part 1: theorems as proved
+
+Hypotheses not repeated: `P : DuplexGrindingProtocol …`, `f : S → S`, `D : S → Option S`, `x ∉ P.dom D`, `(P.split x).1 ≠ 0`, `hL : ∀ i, chainLen i - 1 + absorbMax ≤ L`. Write `D' := Function.update D x (some u)`.
+
+- `Pfx.mem_prior_of_not_valid`: a `D'`-valid prefix that is not `D`-valid has `x ∈ p.priorInputs (readOut f D')`. This is the literal statement you asked for. It rests on `Pfx.valid_of_good`, the converse of Claim 1: a `D'`-valid prefix whose prior inputs are all good for `D` is `D`-valid and ends at the same input.
+- `PredRel.priorInputs_eq`: for a predecessor `p'` of `p`, `p.priorInputs = p'.priorInputs ++ p'.endInput :: Z` with `Z` zero-rate. This gives "the next nonzero-rate input after an occurrence".
+- `mem_prior_imp_badOutputs`: if the prefix is `D'`-valid, its end is recorded in `D'`, and `x` is among its prior inputs, then `u ∈ badOutputs split f L (linkTargets D x)`. Proof: induction along `PredRel`. If `x` is the end of the predecessor `p'`, then `cap(end p) = F^a (cap u)` with `a ≤ L` (`PredRel.facts`), and `end p ∈ dom D' = insert x (dom D)`, so its capacity is in `linkTargets D x`.
+- `Pfx.cases_update`: for a `D'`-valid `p` with `end p ∈ dom D'`, exactly one of three holds.
+  - **old:** `p` is `D`-valid, has the same ending input, and the end is recorded in `D`;
+  - **(a):** `x ∈ p.priorInputs (readOut f D')` and `u ∈ badOutputs … (linkTargets D x)`;
+  - **(b):** `p.Valid f D` and `p.endInput (readOut f D) = x`.
+- `EscapeAt f D p u`, with `Pfx.IsGroupStart`: `p` ends at a group's start block (`evsBlocks evs = grpBlocks (readOut f D) …`), the context is doomed, `grindOk` holds on `split u`, and the challenge extracted from `chainVec split f u (chainLen j)` leaves doom. `Pfx.endInput_eq_grpStartInput`, `EscapeAt.isGroupStart`, `escapeAt_coherent`.
+- `flip_imp` (general `Esc` with `EscCoherent`) and `flip_imp_escapeAt`. If `¬Tangled D`, `D` has no escaping prefix, and `D'` is tangled or has one, then one of three holds: `CapCyclic f L (cap u)`; `u ∈ badOutputs … (newTargets f D x L seedCaps)`; or there is a `p` with `p.Valid f D`, `p.endInput = x`, `Esc D p u`, and every `D`-valid `q` ending at `x` is `Eqv` to `p`. The uniqueness uses `Pfx.eqv_of_endInput_eq`, so it needs `GroupShapeDetermined` and `¬Tangled D`.
+
+### Where this differs from the request
+
+1. **"p not D-valid" is not quite the right case split.** `Valid` does not look at the ending input. A prefix that ends at `x` and does not read `x` before its end is already `D`-valid. So (b) cannot say "not D-valid"; it says `p.Valid f D`, and `p` is "new" only because `x ∉ dom D` keeps it from being an escaping prefix of `D`. The case split above (old, (a), (b)) is the correct one. `mem_prior_of_not_valid` gives (a) for the literal "not `D`-valid".
+2. **A hypothesis is needed: the ending input is recorded in `D'`.** Without it the last call has no capacity constraint. `HasEscapingPrefix` already requires it.
+3. **`¬Tangled D` and `(shape)` are not used in the dichotomy.** They are used only for uniqueness in `flip_imp`.
+4. **`Esc` now depends on the database.** `HasEscapingPrefix` takes `Esc : (S → Option S) → P.Pfx → S → Prop`. A fixed `Esc : Pfx → S → Prop` cannot hold the escape of §7.8, because the context of a group is replayed along `readOut f D`. The price is `EscCoherent f Esc`: for `DatabaseLE D D'` and `D`-valid `p`, `Esc D p u ↔ Esc D' p u`. `HasEscapingPrefix.mono` and `tangled_or_escaping_mono` take it as a hypothesis, and `escapeAt_coherent` proves it for `EscapeAt` (via `Pfx.congr_reading`, which factors the shared part out of `valid_mono`). The converse direction is what lets `flip_imp` rule out an old escaping prefix.
+5. **`linkTargets D x`** has no `f` and `L` arguments, as in the first pass.
+6. **Not proved:** that the replay's challenge equals `extractChallenge` of `chainVec` (it is only built into `EscapeAt`). `duplexChain_eq_chainVec` is the ingredient. Lemma C and the final assembly are still not formalized.
+
+## Part 2: Lemma B
+
+`inTree_tail_target` (statement unchanged, now in `RandomFunctionInTree.lean`): for `L ≥ 1`, `|{F | ∃ c, M < |inTreeOf F L c|}| / |Cap → Cap| ≤ 2 L |Cap| exp (-(M-1) / (L (2L+1)))`.
+
+- **B1**, `InTree.iterate_expm1_le`: `expm1^[j] (1/(2L)) ≤ 1/L` for `j ≤ L`. It uses `Real.abs_exp_sub_one_sub_id_le` and the induction `2L - j ≤ 1/u_j`.
+- **B2**, `InTree.mgf_bound`. The exploration is a process on states `(B, Q, G)` (unexplored points, pool of values, frontier), with step `G' = {y ∈ B | F y ∈ G}`, giving `(B \ G', Q \ G, G')`. The claim, by induction on the number of steps `i`, is that for every valid state and every box `C` of functions with `C y = Q` on `B`,
+  `Σ_{F ∈ piFinset C} (1+u)^{|G_i|} ≤ (1 + expm1^[i] u)^{|G|} · |piFinset C|`.
+  The step splits the box by `G'` (`fiber_eq`: each part is again a box with different coordinate sets), applies the induction hypothesis to each part, and sums with `Finset.sum_pow_mul_eq_add_pow`. The bound `(a g + q)^{|B|} ≤ (g+q)^{|B|} exp((a-1) g)` (`binom_exp_bound`) is where `|B| ≤ |Q|` is used. Generalizing over the box is what removes any conditional-expectation or independence lemma.
+- **B3**: `layer_inv` and `card_inTreeOf_le` (the layers cover the in-tree: `|T_L| ≤ Σ_{j ≤ L} |G_j|`), `moment_layer` (B2 at the root state), `count_layer_gt` (Markov, with `log(1+1/(2L)) ≥ 1/(2L+1)`), and `InTree.tail_bound` (union over `j ∈ [1, L]` and `c`, plus the case `M = 0`).
+
+The paper proof was right as written; no gap found. One detail the draft leaves implicit: the bound on the next layer's mean needs `|B| ≤ |Q|`, which comes from the invariant `B ⊆ Q \ G`.
+
+## Part 3: the PR
+
+- **Rebase.** `pull/1509/head` was still `cc9eba74`, the base of my branch, so the rebase is a no-op and there are no conflicts.
+- **Docstrings.** `GroupShapeDetermined` carries the counterexample (Finding 1 of the first pass) in its docstring; the module docstrings point to the draft's lemma names.
+- **Builds.** `lake build` of the four files, then `lake build VCVio` (all 10,197 jobs, exit 0). Only warnings are the pre-existing `sorry`s in #1509 and in other libraries' files.
+- **Commits.** `aeab57d7` (Part 1 and Lemma B) and `90591ef2` (docstrings). The first pass's `4c41093e` is included. The PR also contains #1509's commits, as agreed.
+
+## What the draft needs
+
+The "Formalization status of Lemmas A, B and D" paragraph of §7.8 is now out of date: Lemma B is proved, and the prefix-level step and the flip statement are formalized. I did not edit the draft.
