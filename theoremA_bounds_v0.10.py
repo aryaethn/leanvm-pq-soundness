@@ -11,7 +11,8 @@ What changed from v0.9:
   * theorem_A_II_direct: the direct proof of Theorem A_II (draft section 7.9): one
     partition over both databases, Cauchy-Schwarz over q = t + V_g + q_V steps, the
     Merkle flip term in place of kappa_online, and CDHZ's other Merkle terms kept with
-    their Thm 11.3 coefficients. Section 5d prints it.
+    their Thm 11.3 coefficients. Section 5d prints it, with the coefficients as proved (2)
+    and with Thm 11.3's (4).
 
 Kept from v0.9:
 
@@ -301,11 +302,13 @@ def q2_model2(log_t, *, C, log_eps_star, log_v_g, m, log_L, log_M, log_cap, log_
     return lse2(terms.values()), terms
 
 
-def theorem_A_II_direct(log_t, *, C, q2, ks, log_eps, k_c=7, log_ell=40):
+def theorem_A_II_direct(log_t, *, C, q2, ks, log_eps, k_c=7, log_ell=40, coef=2):
     """Theorem A_II by the direct route of draft section 7.9 (knowledge soundness).
 
-    FS part, kept with Thm 11.3's factor 4 (conservative):
-        4 [C (q+1) ((t+V_g)(kappa* + eta) + (t+q_V) I_H) + (q+1) V_g/|S|] + p_tree + 2^-lam,
+    coef = 2 (as proved in section 7.9): 2 [FS part] + 4 kappa_offline + 2 kappa_extract
+    + 2 q_V^2 kappa_com. coef = 4: Thm 11.3's coefficients (4 [FS part] + 8 kappa_offline
+    + 4 kappa_extract + 2 q_V^2 kappa_com), the weaker form the headline uses. FS part:
+        C (q+1) ((t+V_g)(kappa* + eta) + (t+q_V) I_H) + (q+1) V_g/|S| + p_tree + 2^-lam,
     with q = t + V_g + q_V and I_H = ((k_c+1) T_g + 2 (t + q_V)) / 2^sigma (the Merkle
     flip instability, O4's count with at most T_g live tuples). The contexts now carry
     the extracted IOR strings, so ell (log2 of the number of contexts) is 2^log_ell.
@@ -322,21 +325,24 @@ def theorem_A_II_direct(log_t, *, C, q2, ks, log_eps, k_c=7, log_ell=40):
     _, q2t = q2_model2(log_t, C=C, **q2p)
     ks_params = {key: v for key, v in ks.items() if key != "log_eps_star"}
     _, base = theorem_A_KS(log_t, log_kappa_star=log_eps, k_c=k_c - 1, C=C, **ks_params)
-    pre = 2 + log2(C) + log2(q + 1)
+    lc = log2(coef)
+    pre = lc + log2(C) + log2(q + 1)
     # eta from q2_model2's terms, divided back by its prefactor C (T_g+1) T_g
     pre_q2 = log2(C) + log2(T_g + 1) + log2(T_g)
     eta_terms = [v - pre_q2 for n, v in q2t.items()
                  if n.startswith(("cycle", "link", "conc"))]
     log_I_H = log2((k_c + 1) * T_g + 2 * (t + q_v)) - sigma
     terms = {}
-    terms["FS lead   4C(q+1)(t+V_g) kappa*"] = pre + log2(t + v_g) + log_eps
-    terms["FS eta    4C(q+1)(t+V_g) eta"] = pre + log2(t + v_g) + lse2(eta_terms)
-    terms["H flips   4C(q+1)(t+q_V) I_H"] = pre + log2(t + q_v) + log_I_H
-    terms["zhandry   4(q+1)V_g/|S|"] = 2 + log2(q + 1) + q2["log_v_g"] - q2["log_s"]
-    terms["bad h     p_tree + 2^-lam"] = lse2([q2t["bad h   p_tree (in-tree tail)"],
-                                             q2t["bad h   2^-lam (concentration)"]])
+    terms["FS lead   coef C(q+1)(t+V_g) kappa*"] = pre + log2(t + v_g) + log_eps
+    terms["FS eta    coef C(q+1)(t+V_g) eta"] = pre + log2(t + v_g) + lse2(eta_terms)
+    terms["H flips   coef C(q+1)(t+q_V) I_H"] = pre + log2(t + q_v) + log_I_H
+    terms["zhandry   coef(q+1)V_g/|S|"] = lc + log2(q + 1) + q2["log_v_g"] - q2["log_s"]
+    terms["bad h     coef(p_tree + 2^-lam)"] = lc + lse2([q2t["bad h   p_tree (in-tree tail)"],
+                                                       q2t["bad h   2^-lam (concentration)"]])
     for n, v in base.items():
-        if n.startswith(("VC extract", "VC offline", "VC commute")):
+        if n.startswith(("VC extract", "VC offline")):
+            terms[n] = v + lc - 2      # theorem_A_KS carries Thm 11.3's 4 and 8; scale by coef/4
+        elif n.startswith("VC commute"):
             terms[n] = v
     return lse2(terms.values()), terms
 
@@ -618,15 +624,17 @@ def main():
               f"{fmt(solve(fa, 0.0))}{tag}")
 
     print("\n 5d. Theorem A_II, direct route (draft section 7.9), knowledge soundness, k_c = 7:")
-    for label, ks, q2p, le in (("ca09ce81", LEANVM, Q2II, -125), ("main bc52cb9742", LEANVM_MAIN, Q2II_MAIN, -128)):
-        for C in (80.0, 24.0):
-            tag = "" if C == 80.0 else "  (PROVISIONAL constant)"
-            fd = lambda x, C=C, ks=ks, q2p=q2p, le=le: theorem_A_II_direct(
-                x, C=C, q2=q2p, ks=ks, log_eps=le)[0]
-            print(f"   {label:16s} C = {C:4.0f}: <= 1/2 at t <= {fmt(solve(fd, -1.0))},"
-                  f" <= 1 at t <= {fmt(solve(fd, 0.0))}{tag}")
+    for coef in (2, 4):
+        print(f"   coefficients: {'as proved (2 on the FS part)' if coef == 2 else 'Thm 11.3 (4 on the FS part), headline form'}")
+        for label, ks, q2p, le in (("ca09ce81", LEANVM, Q2II, -125), ("main bc52cb9742", LEANVM_MAIN, Q2II_MAIN, -128)):
+            for C in (80.0, 24.0):
+                tag = "" if C == 80.0 else "  (PROVISIONAL constant)"
+                fd = lambda x, C=C, ks=ks, q2p=q2p, le=le, coef=coef: theorem_A_II_direct(
+                    x, C=C, q2=q2p, ks=ks, log_eps=le, coef=coef)[0]
+                print(f"     {label:16s} C = {C:4.0f}: <= 1/2 at t <= {fmt(solve(fd, -1.0))},"
+                      f" <= 1 at t <= {fmt(solve(fd, 0.0))}{tag}")
     tot, terms = theorem_A_II_direct(58.0, C=80.0, q2=Q2II_MAIN, ks=LEANVM_MAIN, log_eps=-128)
-    print(f"   main, C = 80, at t = 2^58: total = 2^{tot:8.4f}")
+    print(f"   main, C = 80, coefficients as proved, at t = 2^58: total = 2^{tot:8.4f}")
     for n, v in terms.items():
         print(f"     {n:44s} 2^{v:10.2f}")
 
