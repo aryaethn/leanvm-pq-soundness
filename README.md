@@ -1,12 +1,14 @@
 # Post-quantum soundness of leanVM's Fiat-Shamir transcript
 
-**Status: working draft.** The analysis is pinned to leanVM commit [`ca09ce81`](https://github.com/leanEthereum/leanVM/commit/ca09ce81eb76dde37b5dbd1ddff0e8d75db8d8bf) (2026-12-07). An ePrint version is in preparation. The current draft is v0.8 (2026-12-09).
+**Status: working draft.** The analysis is pinned to leanVM commit [`ca09ce81`](https://github.com/leanEthereum/leanVM/commit/ca09ce81eb76dde37b5dbd1ddff0e8d75db8d8bf) (2026-12-07). An ePrint version is in preparation. The current draft is v0.9 (2026-12-15).
 
 This repository holds the draft, the script that computes its numbers, the reports of the code agent's checks of leanVM, and a Lean file connecting leanVM's classical proof to the post-quantum definitions.
 
 ## TL;DR
 
-Taken from §0 of [the v0.8 draft](leanvm_pq_soundness_theoremA_v0.8.md).
+v0.9: Q2 proved in a one-random-function model (§7.8); provisional 59.21 bits with VCVio's constant 24 (§6.7).
+
+The bullets below are taken from §0 of [the v0.8 draft](archive/leanvm_pq_soundness_theoremA_v0.8.md); the v0.9 headline (58.34 bits) is unchanged.
 
 - **58.34 bits of knowledge soundness in Model I.** Model I treats Keccak-256 and the transcript as two independent random oracles with quantum access. The bound is about `320 (t+k+1)(t+k) 2^-125` plus negligible terms. It stays at or below 1/2 up to `t = 2^57.84` queries, and at or below 1 up to `2^58.34`.
 - **The model is idealized.** Nothing is proved yet for the real setting, where the transcript and Keccak-256 are both built from one Keccak-f[1600] permutation (the quantum random permutation model, QRPM).
@@ -21,8 +23,8 @@ Taken from §0 of [the v0.8 draft](leanvm_pq_soundness_theoremA_v0.8.md).
 
 | Path | What it is |
 |---|---|
-| [leanvm_pq_soundness_theoremA_v0.8.md](leanvm_pq_soundness_theoremA_v0.8.md) | The current draft: statements, proofs, open lemmas, references |
-| [theoremA_bounds_v0.8.py](theoremA_bounds_v0.8.py) | Computes every number in the draft (standard library only) |
+| [leanvm_pq_soundness_theoremA_v0.9.md](leanvm_pq_soundness_theoremA_v0.9.md) | The current draft: statements, proofs, open lemmas, references |
+| [theoremA_bounds_v0.9.py](theoremA_bounds_v0.9.py) | Computes every number in the draft (standard library only) |
 | [params_v02.py](params_v02.py) | leanVM's Fiat-Shamir parameters at `ca09ce81`, exact rationals, each row citing file and line |
 | [collapse_toy_check.py](collapse_toy_check.py) | Exhaustive toy-size checks of the two exact steps of the draft's realization lemma |
 | [report.md](report.md) | The code agent's report of transcript facts at `ca09ce81` (sections A1 to A7, B, D1 to D13). It mentions `fs-counters.patch` and `work/logs/`, which are not in this repository |
@@ -31,16 +33,16 @@ Taken from §0 of [the v0.8 draft](leanvm_pq_soundness_theoremA_v0.8.md).
 | [l10-report.md](l10-report.md) | Shape of every Merkle tree in a proof, and the tree count over the 60 allowed shapes |
 | [leanvm-pq-soundness-ethresearch-post.md](leanvm-pq-soundness-ethresearch-post.md) | Draft of a post summarizing the result |
 | [lean/](lean/) | `PQBridge.lean` as a patch against leanVM `ca09ce81`, with its own [README](lean/README.md) |
-| [archive/](archive/) | Superseded drafts v0.1 to v0.7 and their scripts |
+| [archive/](archive/) | Superseded drafts v0.1 to v0.8 and their scripts |
 | [LICENSE](LICENSE), [LICENSE-CODE](LICENSE-CODE) | See "Licence" |
 
 ## Reproduce the numbers
 
 ```
-python3 theoremA_bounds_v0.8.py
+python3 theoremA_bounds_v0.9.py
 ```
 
-It uses the standard library only (`fractions`, `math`, `itertools`, `random`). I ran it with Python 3.14.0. The output is 139 lines. The lines that carry the headline numbers are the "measured parameters" block of Section 1:
+It uses the standard library only (`fractions`, `math`, `itertools`, `random`). I ran it with Python 3.14.0. The output is 188 lines. The lines that carry the headline numbers are the "measured parameters" block of Section 1:
 
 ```
  measured parameters (ca09ce81, eps* = 2^-125, k = 546)
