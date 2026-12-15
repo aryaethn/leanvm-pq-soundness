@@ -13,6 +13,8 @@ What changed from v0.8:
     16 qs log l_max term do not use Theorem 5.4 and are unchanged.
     Section 1d prints C = 24. Those numbers are PROVISIONAL until the CDHZ
     authors confirm the substitution in Theorems 6.9 and 6.10.
+  * Section 1e prints the same bound with the per-group target 2^-128 of
+    leanVM main (PR #1160), other parameters held.
   * Section 5 prints the lower-order terms of Theorem Q2-II (Q2 in the
     one-random-function model, draft section 7.7).
 
@@ -423,6 +425,15 @@ def main():
             n_d = (16 ** (d + 1) - 1) // 15
             fr = lambda x, n_d=n_d, f=fc: log2(n_d) + f(x)
             print(f"       recursion d = {d}: bound <= 1 at t <= {fmt(solve(fr, 0.0))}")
+
+    print("\n 1e. leanVM main (PR #1160, 2026-12-13): per-group target 2^-128 (anyCert_bound).")
+    print("     Other parameters held at their ca09ce81 values (not re-bridged; task L15).")
+    for C in (80.0, 24.0):
+        fe = lambda x, C=C: theorem_A_KS(x, log_kappa_star=-128, k_c=6, C=C, **ks_params)[0]
+        half, one = solve(fe, -1.0), solve(fe, 0.0)
+        tag = "" if C == 80.0 else "  (PROVISIONAL constant)"
+        print(f"     C = {C:4.0f}: bound <= 1/2 at t <= {fmt(half)}, <= 1 at t <= {fmt(one)};"
+              f" Grover 1/2 at {fmt(grover_half(-128))}{tag}")
 
     print("\n Term breakdown at current parameters:")
     for lt in (48, 56, 58, 60):

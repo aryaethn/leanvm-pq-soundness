@@ -1,6 +1,6 @@
 # Post-quantum soundness of leanVM's Fiat-Shamir compilation: Theorem A, v0.9
 
-*Working draft, 2026-12-15. v0.9 proves Q2 in Model II, one random function with forward quantum access (§7.8, Theorem Q2-II), adds the sharper commutator constant from VCVio as a provisional number (§6.7), and records the CDHZ authors' answers (§2.3). Amended the same day with the code agent's `l13-report.md` (seed against Keccak-256 layout): §2.1, §7.3, §7.8, §10 and §11. v0.8 folds in the code agent's `l10-report.md` (tree shapes at `ca09ce81`): O4 step (j) is now verified, and $k_c = 6$. v0.7 closes task Rd6: CDHZ Sections 8.3, 9 and 11.4 re-derived step by step for one shared Merkle oracle (§6.5, O4). v0.6 adds the machine-checked O5 (`pq-bridge-report-2.md`: Lean L6, L7 and L8 on branch `scratch/pq-bridge`). v0.5 folded in the Lean bridge (`pq-bridge-report.md`, branch `scratch/pq-bridge`) and corrects the O5 mapping (§6.3). v0.4 added proofs of the bridging obligations O1 to O4 (§6.5), the transcription of CDHZ Thm. 11.3 (§6.6, task Rd1) and the recursion answer from CDHZ (§8, task Rd2), from the paper's text (CDHZ, version of March 2, 2026). Everything else is as in v0.3, which was v0.2 with every code fact confirmed at leanVM `ca09ce81`, using the code agent's `report.md` (cited below as "report", with its section names A1 to A7, B and D1 to D13). v0.2 itself merged and replaced:*
+*Working draft, 2026-12-15. v0.9 proves Q2 in Model II, one random function with forward quantum access (§7.8, Theorem Q2-II), adds the sharper commutator constant from VCVio as a provisional number (§6.7), and records the CDHZ authors' answers (§2.3). Amended the same day with the code agent's `l13-report.md` (seed against Keccak-256 layout): §2.1, §7.3, §7.8, §10 and §11. Third amendment (2026-12-15): the Lean check of Lemma D (hypothesis (shape) added to Theorem Q2-II) and leanVM's change of parameters on `main` (§1, "Pin"). v0.8 folds in the code agent's `l10-report.md` (tree shapes at `ca09ce81`): O4 step (j) is now verified, and $k_c = 6$. v0.7 closes task Rd6: CDHZ Sections 8.3, 9 and 11.4 re-derived step by step for one shared Merkle oracle (§6.5, O4). v0.6 adds the machine-checked O5 (`pq-bridge-report-2.md`: Lean L6, L7 and L8 on branch `scratch/pq-bridge`). v0.5 folded in the Lean bridge (`pq-bridge-report.md`, branch `scratch/pq-bridge`) and corrects the O5 mapping (§6.3). v0.4 added proofs of the bridging obligations O1 to O4 (§6.5), the transcription of CDHZ Thm. 11.3 (§6.6, task Rd1) and the recursion answer from CDHZ (§8, task Rd2), from the paper's text (CDHZ, version of March 2, 2026). Everything else is as in v0.3, which was v0.2 with every code fact confirmed at leanVM `ca09ce81`, using the code agent's `report.md` (cited below as "report", with its section names A1 to A7, B and D1 to D13). v0.2 itself merged and replaced:*
 - *v0.1 (2026-11-11, leanVM commit `64f80302`, Lean pin `40f877dc`);*
 - *the v0 skeleton (2026-12-08, commit `ca09ce81`).*
 
@@ -30,7 +30,10 @@
 - **Second amendment (same day).**
   - **Theorem Q2-II has no open steps left.** Zhandry's Lemma 5 and the union step in Combes's proof were checked against the papers, and the Cor. 5.8 step against CDHZ p. 34. The knowledge form, Theorem Q2-II-K, is written out.
   - **Q2-comp does not follow as a black box** (§7.9). CDHZ's BCS proof answers each Fiat-Shamir query from the commitments in that query's input (Lemma 11.10, Construction 11.9, step 2c), and a duplex query does not contain them. The proposed route is a direct proof with one partition over both databases. Its commutator step (Lemma E) is proved, and three items remain.
-- **Headline unchanged: 58.34 bits in Model I.**
+- **Third amendment: two findings from the agents.**
+  - **Lean check of Q2-II.** Lemma A, Lemma D Claims 1 and 2, and Claim 3's counting are machine-checked. **Claim 2 was false as written**: it needs hypothesis (shape), that a group's number of extra blocks does not depend on the move. leanVM meets it by L10 [I]. Theorem Q2-II now assumes it (§7.8).
+  - **leanVM `main` moved** (§1, "Pin"). PR #1160 (2026-12-13) switched to a 192-bit field and plain WHIR, and set the per-group target to $2^{-128}$, with grind credit capped at 64 bits. The README now says "128-bit ROM (64-bit QROM)". Everything in this draft is pinned to `ca09ce81`. With $\varepsilon^* = 2^{-128}$ and the other parameters held, Theorem A_I gives **59.84 bits** (60.71 with constant 24); the Grover ceiling is 63.65. The README's 64 bits is above both. Re-pinning is task L15.
+- **Headline unchanged: 58.34 bits in Model I, at `ca09ce81`.**
 
 - **New in v0.8: L10 is in, and Theorem A_I in Model I is proved.** All five bridging obligations O1 to O5 are done, and the bound is **58.34 bits** (knowledge soundness). Only L9 is left, and it is formalization only.
   - **Tree shapes [V: L10].** Every tree's depth and leaf size are functions of the eight announced scalars, the bytecode length and constants, and all of these are absorbed before the tree's root. The proof has no length fields. So O4 step (j) holds, and there is no protocol finding.
@@ -112,7 +115,20 @@
 | Multi-call groups | free in Model I (Lemma C1) | Lemma A.3, open | Classical case proved (K5). Quantum case is Q2, still open. |
 | Recursion | not claimed | "depth-free" | Union bound today; the global version needs Q1 (§8) |
 
+**Pin (third amendment).** This draft analyses leanVM at `ca09ce81` (2026-12-07), with some facts from `64f80302`. `main` has moved 80 commits since then [V: `git log`, work/leanVM, fetched 2026-12-15]:
+- **PR #1160** (`c2ca69cbae`, 2026-12-13), "192-bit field, plain WHIR, 128-bit security":
+  - Scalars have three 64-bit limbs plus a tag, in four lanes.
+  - A challenge is read from the first four lanes of a permutation output, and the proof of work from the fourth lane of the permutation that absorbed the nonce [V: `formal/Statement/Verifier/Transcript.lean` at `main`].
+- **The certificate's bound** (`anyCert_bound`, `formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Statements.lean`): every escape bound, discounted by the proof of work before its group with credit capped at 64 bits, is at most $2^{-128}$ [V].
+- **The README** says "128-bit ROM (64-bit QROM) soundness" [V].
+- **What this means here** [V: script v0.9, Section 1e; I: the other parameters are held at their `ca09ce81` values]:
+  - Theorem A_I's leading term becomes $320\,t^2\,2^{-128}$: $\le 1$ up to $2^{59.84}$, or $2^{60.71}$ with the constant 24 (provisional). The Grover ceiling is $2^{63.65}$.
+  - The other parameters ($k$, $q_V$, $k_c$, tree depths) enter only terms below $2^{-56}$ at $t = 2^{60}$, so these figures should survive re-pinning. They are not re-verified.
+  - The README's "64-bit QROM" is 4.2 bits above the proved figure, and 0.35 bits above the Grover ceiling. It reads like $t^2\varepsilon^*$ with no constant [I].
+- Task L15 re-pins the bridge, L1 to L14, to `main`.
+
 **v0.9 changes:**
+- **Third amendment:** hypothesis (shape) in Theorem Q2-II and Lemma D, with the Lean status of Lemmas A, B and D (§7.8); the "Pin" note on leanVM `main` (§1); script Section 1e; task L15 (§11).
 - **Second amendment:** Theorem Q2-II's last [I] steps checked; Theorem Q2-II-K added; §7.9 (Q2-comp) added; §2.3 entries for Zhandry and Combes upgraded to [V].
 - **Amendment (L13):** Model II identified as the endpoint of Lean's classical transfer (§7.8); the seed and Keccak-256 coincidence described exactly (§7.3); seed wording fixed (§2.1); L13 closed and L14 added (§11).
 - **Theorem Q2-II (§7.8):** Q2 proved in Model II, with Lemmas A to D. Script Section 5.
@@ -805,7 +821,9 @@ Here $t$ counts every permutation query, whether used for hashing or for the tra
 - $\ell$: $\log_2$ of the number of tuples (round, context, move).
 - $C$: the constant of CDHZ Cor. 5.6. It is 80, or 24 if the VCVio constant carries over (§6.7).
 
-**Theorem Q2-II.** For every $t$-query adversary in Model II and all $M \ge 1$ and $\lambda \ge 0$, with $T_g := t + V_g$:
+**Hypothesis (shape)** (found by the Lean check; see Lemma D). For every group $i$ and context, the number of extra blocks does not depend on the move: $|\texttt{absorbGroup}(i, ctx, m, n).1| = |\texttt{absorbGroup}(i, ctx, m', n').1|$ (Lean: `GroupShapeDetermined`). It is L10's property that every shape is fixed by data absorbed before it, so leanVM satisfies it at `ca09ce81` [I]. Without it, a call can be read either as "absorb one more block" or as "a group with one squeeze call, then the next group's first block". In leanVM these are the same permutation call (`absorb` of a fifth scalar and `sample` with four scalars waiting), told apart only by the protocol's shape.
+
+**Theorem Q2-II.** Assume (shape). For every $t$-query adversary in Model II and all $M \ge 1$ and $\lambda \ge 0$, with $T_g := t + V_g$:
 $$\varepsilon_{sr} \le C\,(T_g+1)\,T_g\,(\varepsilon^* + \eta) + \frac{(T_g+1)\,V_g}{\Sigma} + p_{\text{tree}} + 2^{-\lambda},$$
 $$\eta := \frac{m_{\max}^2 + L(L+1)}{2\rho} + \frac{(T_g(L+2) + s_0 + 1)\,M}{\rho} + M\sqrt{\frac{(\ell + \lambda)\ln 2}{2\rho}} + 2\,p_{\text{tree}}\,M, \qquad p_{\text{tree}} := 2L\rho\,e^{-(M-1)/(L(2L+1))}.$$
 - The leading term does not depend on the chain lengths $m_i$: squeeze links are zero-rate calls, so they are not in $V_g$.
@@ -852,7 +870,7 @@ $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}
 
 **Claims.**
 1. $P^{(1)}$ is increasing, so adding an entry never leaves it.
-2. If $D$ is not tangled, at most one $D$-valid prefix ends at any input $x$.
+2. If $D$ is not tangled, the protocol satisfies (shape) and $L \ge m_i - 1 + \texttt{absorbMax}$ for every $i$, at most one $D$-valid prefix ends at any input $x$. **Without (shape) this is false** (the Lean check found the counterexample below).
 3. $I(P_h, q) \le \varepsilon_h + \rho_{\text{cyc}}(h) + (q(L+2) + s_0 + 1)\,M_h/\rho$. Here $\varepsilon_h$ is the largest $\beta_h(B)$ over all (round, doomed context, move), and $\rho_{\text{cyc}}(h)$ is the fraction of $c$ whose orbit repeats within $L$ steps.
 
 *Proof.*
@@ -860,11 +878,17 @@ $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}
 2. Take two distinct prefixes ending at $x$, and compare their last nonzero-rate inputs before $x$.
    - If these are different entries, $\mathsf{cap}(x)$ is reached from both outputs: T2.
    - If they are the same entry with different numbers of zero-rate calls in between: T1.
-   - If they are the same entry with the same run: either the prefixes already differ before it (recurse on that entry), or they agree up to it. In the second case their blocks up to $x$ agree, so `absorbGroup_injective` and `seedBlock_injective` make them the same prefix.
+   - If they are the same entry with the same run: either the prefixes already differ before it (recurse on that entry), or they agree up to it. In the second case (shape) gives the entry the same role in both: the same position among a group's extra blocks, or that group's start. So their blocks up to $x$ agree as parses, and `absorbGroup_injective` and `seedBlock_injective` make them the same prefix.
+   - *Counterexample without (shape)* [V: Lean check]: take one squeeze call per group and no zero blocks. Prefix $p$ absorbs extra block $b$, then extra block $r$. Prefix $q$ has $b$ as a group's start, then the next group's first block $r$. Both end at $(r, \mathsf{cap}(D(b)))$, with the same predecessor, the same gap and no tangle, but they are different prefixes.
    - If one prefix reaches its seed while the other still has an earlier input, a seed capacity is reached from an output: T3.
 3. Let $D \in P^{(2)}$ with $|D| < q$, let $x \notin \mathrm{dom}\,D$, and add $x \mapsto u$ with $u$ uniform. Then $\mathsf{cap}(u)$ is uniform on $\mathsf{Cap}$, and the set of $c$ whose orbit meets a target set $A$ within $L$ steps has at most $|A|\,M_h$ elements.
    - **A new tangle** needs the orbit of $\mathsf{cap}(u)$ to repeat ($\rho_{\text{cyc}}(h)$), or to meet, within $L$ steps, one of the at most $|D|(L+1)$ capacities $F^b(\mathsf{cap}\,D(x'))$ or one of the $s_0$ seed capacities.
    - **A new escaping prefix** either passes through $x$ and continues into a recorded entry, which needs the orbit of $\mathsf{cap}(u)$ to meet one of the $|D| + 1$ recorded input capacities within $L$ steps; or it ends at $x$. In that case its part before $x$ is a $D$-valid prefix, unique by Claim 2, so it escapes with probability $\beta_h(B) \le \varepsilon_h$. ∎
+
+**Formalization status of Lemmas A, B and D** [V: Lean, branch `q2-model2-classical` of `aryaethn/VCV-io` at `4c41093e`, on PR #1509 at `cc9eba7`; `lean-q2-classical-report.md`]:
+- **Machine-checked, standard axioms only:** Lemma A; Lemma D Claims 1 and 2 (under (shape) and the bound on $L$); the counting part of Claim 3 ($|\{c : \text{orbit meets } A\}| \le |A|M$, and the bound $(|D|(L+2) + s_0 + 1)\,M\,|\mathsf{Rate}|$ on bad outputs).
+- **Stated with `sorry`:** Lemma B. Mathlib lacks the lazy-sampling tools its proof uses; the arithmetic was re-checked by hand.
+- **Not formalized yet:** the prefix-level step of Claim 3 (a new escaping prefix either links into a recorded entry or ends at $x$), Lemma C, and the assembly with Cor. 5.8 and Zhandry's Lemma 5.
 
 **Proof of Theorem Q2-II.**
 1. **Fix $h$** and give the adversary $h$ as a fixed function, as in CDHZ's Lemma 6.7. The reduction runs the adversary, then replays its claim: $V_g$ classical queries to $g$, and some to $h$.
@@ -909,7 +933,7 @@ Results:
 2. **A square-root term.** The concentration term $C\,T_g^2\,M\sqrt{\ell/\rho}$ is not bounded by $c_3T^3/|\mathsf{Cap}|$ for a universal $c_3$. CMSZ19's indifferentiability bound also has a square-root term, $\sqrt{7q(q+1)^2/2^c}$, so I know of no route to the target's pure $T^3/|\mathsf{Cap}|$ form [I].
 3. **Seed capacities.** With an arbitrary `seedBlock`, $s_0$ can be as large as $|\mathsf{Stmt}|$, and then other paths can run into seeds. The target has no hypothesis against this. leanVM has $s_0 = 1$.
 
-**Suggested target change:** leading term $(t + V_g + 1)(t + V_g)$ with $V_g := 1 + k + k\cdot\texttt{absorbMax}$, an extra term $c_4\,T^2 M \sqrt{\ell/|\mathsf{Cap}|}$ plus the in-tree tail, and a hypothesis that all seeds share one capacity. Or keep the current target as a stronger conjecture.
+**Suggested target change:** leading term $(t + V_g + 1)(t + V_g)$ with $V_g := 1 + k + k\cdot\texttt{absorbMax}$, an extra term $c_4\,T^2 M \sqrt{\ell/|\mathsf{Cap}|}$ plus the in-tree tail, a hypothesis that all seeds share one capacity, and `GroupShapeDetermined` (without it, the counterexample under Lemma D lets two contexts share one start, and the bound needs a union over parses). Or keep the current target as a stronger conjecture.
 
 **Where Model II sits (from L13)** [V: L13 §5, quoting `Common/Keccak.lean:20-24`, `Indiff2/Bound.lean:35-44` and `LeanVMRpm.lean:29-40`]:
 - Lean's classical proof first applies `keccak256_transfer2`, which moves the event from the random-permutation model to two independent oracles: a random oracle $H$ on messages and a random function $F$ on states, which the duplex calls directly. The cost is $(Q + 13708\cdot 2^{30})^2/2^{508}$. The main bound `soundnessErrorAS` is proved in that two-oracle model.
@@ -1027,6 +1051,7 @@ Lean's classical proof meets the same issue and handles it with a logged permuta
 - **L12 (for Theorem C).** The recursion guest's verifier (`guests/`, `crates/aggregation`) is a separate implementation. Run L10's checks (a) to (c) on it. `aggregation/src/child.rs:16` calls `verifier::derive_config`, which suggests the same shape source [I].
 - **Lean (optional).** The Lean `pairUp` and Rust's `next == index ^ 1` agree on ascending, deduplicated positions. L10 inferred this; it is a small Lean lemma.
 
+- **L15 (new, priority): re-pin to leanVM `main`.** Redo the bridge (L1 to L14) at `main` (`bc52cb9742` or later): transcript layout (three limbs plus tag, challenge and proof-of-work lanes), seed, group structure and (shape), the knowledge state (rebase `PQBridge.lean`; `anyCert_bound` is now $2^{-128}$ with a 64-bit grind cap), $k$, $q_V$, $k_c$ and the tree shapes under plain WHIR.
 - **L13, done** (`l13-report.md`): results in §7.3 and §7.8. Its seven "not done" items are left open; the only one that matters formally is L14.
 - **L14 (optional).** Is `lanes = 64` reachable at level 0, that is, can the announced sizes make `placed` exceed $63/64 \cdot 2^{n}$ (`layout.rs:586`, `597-599`, `lib.rs:266-282`)? It decides whether a level-0 leaf can replay three transcript calls. Formal only; no attack follows either way.
 - **L13 task text, as first posed (kept for the record).** In Model I and Model II the transcript and Keccak-256 are separate oracles. In leanVM they share Keccak-f. The seed state (IV in lanes 0 to 3, public input in lanes 4 to 7, zero capacity) can equal the first permutation input of Keccak-256 on a crafted message, for example a 512-byte level-0 leaf. Confirm the byte-to-lane maps of both, whether such a collision is reachable, and how Lean's RPM transfer handles it. This feeds the QRPM composition (§7.3), not Model I or II.
