@@ -15,6 +15,7 @@ What changed from v0.8:
     authors confirm the substitution in Theorems 6.9 and 6.10.
   * Section 1e prints the same bound with the per-group target 2^-128 of
     leanVM main (PR #1160), other parameters held.
+  * Section 1f prints it with every parameter re-pinned to leanVM main (LEANVM_MAIN, task L15).
   * Section 5 prints the lower-order terms of Theorem Q2-II (Q2 in the
     one-random-function model, draft section 7.7).
 
@@ -355,6 +356,17 @@ LEANVM = dict(               # commit ca09ce81, from report.md (code agent, 2026
 )
 Q_V_PERM = 499938            # [V] measured max verifier permutation calls (IV hash 493,448)
 
+LEANVM_MAIN = dict(          # leanVM main bc52cb9742 (PR #1160), l15-report.md; params_v03.py
+    log_eps_star=-128,       # [V] SECURITY_BITS = 128, every group <= 2^-128 after its grind (anyCert_bound)
+    sigma=256,               # [V] Keccak-256 digests
+    k=800,                   # [I] measured 608 at stack_log 27 (4096 signatures); ~700 at 30 by slope; margin
+    q_v=12767,               # [V] Lean leanVmQueryBound_eq (Cost.lean:986)
+    q_pi=1024,               # [I] upper estimate of opened positions (static maximum 369 leaves)
+    log_lmax=34,             # [I] stack_log <= 30 plus rate <= 4
+    r_min=192,               # [V] a challenge is a 192-bit element of E
+)
+Q_V_PERM_MAIN = 505000       # [I] 493,448 IV + 1 + <= 1,250 duplex + <= 10,227 Merkle (static, stack_log 30)
+
 LOG_L = 12                   # [I] transcript length in permutation calls (blocked route only)
 TARGETS = [0.0, -1.0, -16.0, -32.0]
 
@@ -434,6 +446,30 @@ def main():
         tag = "" if C == 80.0 else "  (PROVISIONAL constant)"
         print(f"     C = {C:4.0f}: bound <= 1/2 at t <= {fmt(half)}, <= 1 at t <= {fmt(one)};"
               f" Grover 1/2 at {fmt(grover_half(-128))}{tag}")
+
+    print("\n 1f. leanVM main bc52cb9742 (PR #1160), all parameters re-pinned (task L15, l15-report.md):")
+    print("     eps* = 2^-128, r_min = 192, k = 800, q_V = 12767 (Lean bound), k_c = 6 trees (7 with the IV).")
+    ksm = {key: v for key, v in LEANVM_MAIN.items() if key != "log_eps_star"}
+    for C in (80.0, 24.0):
+        for k_c in (6, 7):
+            ff = lambda x, C=C, k_c=k_c: theorem_A_KS(
+                x, log_kappa_star=LEANVM_MAIN["log_eps_star"], k_c=k_c, C=C, **ksm)[0]
+            half, one = solve(ff, -1.0), solve(ff, 0.0)
+            tag = "" if C == 80.0 else "  (PROVISIONAL constant)"
+            print(f"     C = {C:4.0f}, k_c = {k_c}: bound <= 1/2 at t <= {fmt(half)}, <= 1 at t <= {fmt(one)};"
+                  f" Grover 1/2 at {fmt(grover_half(-128))}{tag}")
+    tot, terms = theorem_A_KS(58.0, log_kappa_star=LEANVM_MAIN["log_eps_star"], k_c=6, C=80.0, **ksm)
+    print(f"     at t = 2^58 (C = 80, k_c = 6): total = 2^{tot:8.4f}")
+    for n, v in terms.items():
+        print(f"       {n:46s} 2^{v:9.2f}")
+    f_old = lambda x: theorem_A_KS(x, log_kappa_star=-128, k_c=6, C=80.0, **ks_params)[0]
+    f_new = lambda x: theorem_A_KS(x, log_kappa_star=-128, k_c=6, C=80.0, **ksm)[0]
+    print(f"     1e (ca09ce81 counts) vs 1f (main counts), C = 80, <= 1: "
+          f"{fmt(solve(f_old, 0.0))} vs {fmt(solve(f_new, 0.0))}")
+    for d in (1, 2, 3):
+        n_d = (16 ** (d + 1) - 1) // 15
+        fr = lambda x, n_d=n_d: log2(n_d) + f_new(x)
+        print(f"       recursion d = {d}: bound <= 1 at t <= {fmt(solve(fr, 0.0))}")
 
     print("\n Term breakdown at current parameters:")
     for lt in (48, 56, 58, 60):
