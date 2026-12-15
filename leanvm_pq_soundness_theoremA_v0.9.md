@@ -1,6 +1,6 @@
 # Post-quantum soundness of leanVM's Fiat-Shamir compilation: Theorem A, v0.9
 
-*Working draft, 2026-12-15. v0.9 proves Q2 in Model II, one random function with forward quantum access (§7.8, Theorem Q2-II), adds the sharper commutator constant from VCVio as a provisional number (§6.7), and records the CDHZ authors' answers (§2.3). v0.8 folds in the code agent's `l10-report.md` (tree shapes at `ca09ce81`): O4 step (j) is now verified, and $k_c = 6$. v0.7 closes task Rd6: CDHZ Sections 8.3, 9 and 11.4 re-derived step by step for one shared Merkle oracle (§6.5, O4). v0.6 adds the machine-checked O5 (`pq-bridge-report-2.md`: Lean L6, L7 and L8 on branch `scratch/pq-bridge`). v0.5 folded in the Lean bridge (`pq-bridge-report.md`, branch `scratch/pq-bridge`) and corrects the O5 mapping (§6.3). v0.4 added proofs of the bridging obligations O1 to O4 (§6.5), the transcription of CDHZ Thm. 11.3 (§6.6, task Rd1) and the recursion answer from CDHZ (§8, task Rd2), from the paper's text (CDHZ, version of March 2, 2026). Everything else is as in v0.3, which was v0.2 with every code fact confirmed at leanVM `ca09ce81`, using the code agent's `report.md` (cited below as "report", with its section names A1 to A7, B and D1 to D13). v0.2 itself merged and replaced:*
+*Working draft, 2026-12-15. v0.9 proves Q2 in Model II, one random function with forward quantum access (§7.8, Theorem Q2-II), adds the sharper commutator constant from VCVio as a provisional number (§6.7), and records the CDHZ authors' answers (§2.3). Amended the same day with the code agent's `l13-report.md` (seed against Keccak-256 layout): §2.1, §7.3, §7.8, §10 and §11. v0.8 folds in the code agent's `l10-report.md` (tree shapes at `ca09ce81`): O4 step (j) is now verified, and $k_c = 6$. v0.7 closes task Rd6: CDHZ Sections 8.3, 9 and 11.4 re-derived step by step for one shared Merkle oracle (§6.5, O4). v0.6 adds the machine-checked O5 (`pq-bridge-report-2.md`: Lean L6, L7 and L8 on branch `scratch/pq-bridge`). v0.5 folded in the Lean bridge (`pq-bridge-report.md`, branch `scratch/pq-bridge`) and corrects the O5 mapping (§6.3). v0.4 added proofs of the bridging obligations O1 to O4 (§6.5), the transcription of CDHZ Thm. 11.3 (§6.6, task Rd1) and the recursion answer from CDHZ (§8, task Rd2), from the paper's text (CDHZ, version of March 2, 2026). Everything else is as in v0.3, which was v0.2 with every code fact confirmed at leanVM `ca09ce81`, using the code agent's `report.md` (cited below as "report", with its section names A1 to A7, B and D1 to D13). v0.2 itself merged and replaced:*
 - *v0.1 (2026-11-11, leanVM commit `64f80302`, Lean pin `40f877dc`);*
 - *the v0 skeleton (2026-12-08, commit `ca09ce81`).*
 
@@ -23,6 +23,10 @@
   - The leading term would drop from $320t^2 2^{-125}$ to $96t^2 2^{-125}$: 59.21 bits, 3.44 bits below the Grover ceiling, with recursion at 57.16, 55.16 and 53.16 bits for depths 1 to 3.
   - The headline stays 58.34 until the authors confirm the substitution.
 - **CDHZ points settled** (private communication, 2026-12-14, §2.3): the shared-oracle factor $k_c$ (O4) and grinding as salt (Lemma G) are as in this draft, and the $\kappa_{\text{online}}$ typo is in Thms. 8.3 and 8.4. No number changes.
+- **L13 is in (`l13-report.md`, amendment).**
+  - **Model II is the model of leanVM's own Lean proof** [V: `Common/Keccak.lean:20-24`, `LeanVMRpm.lean:29-40`]. Lean's classical transfer `keccak256_transfer2` moves the random-permutation event to "a random oracle $H$ and a random function $F$ on states", at a cost of $q^2/2^{508}$, and the main bound `soundnessErrorAS` lives there. So Theorem A_II would be the quantum counterpart of that bound, and the rest of the QRPM gap is a quantum version of the transfer (§7.8).
+  - **The seed input is a legal first Keccak-256 block** [V]: a 256 B Merkle leaf at level 1 or deeper, $\mathrm{IV} \| \mathrm{PI} \| 0^{72} \| T$, has the seed input as its first permutation input. A 512 B level-0 leaf can replay three transcript calls if `lanes = 64` (reachability not decided). Final, padded Keccak-256 calls never coincide with transcript calls, up to a capacity collision.
+  - **No attack:** the prover could compute those outputs anyway. It only shows that the transcript and Keccak-256 are not independent oracles in the real scheme. Lean handles this classically with a duplex discipline; nothing quantum exists yet.
 - **Headline unchanged: 58.34 bits in Model I.**
 
 - **New in v0.8: L10 is in, and Theorem A_I in Model I is proved.** All five bridging obligations O1 to O5 are done, and the bound is **58.34 bits** (knowledge soundness). Only L9 is left, and it is formalization only.
@@ -106,6 +110,7 @@
 | Recursion | not claimed | "depth-free" | Union bound today; the global version needs Q1 (§8) |
 
 **v0.9 changes:**
+- **Amendment (L13):** Model II identified as the endpoint of Lean's classical transfer (§7.8); the seed and Keccak-256 coincidence described exactly (§7.3); seed wording fixed (§2.1); L13 closed and L14 added (§11).
 - **Theorem Q2-II (§7.8):** Q2 proved in Model II, with Lemmas A to D. Script Section 5.
 - **§6.7:** the commutator constant 24 from VCVio, as a provisional number (script Section 1d). The script now takes the constant as a parameter of the Fiat-Shamir term only.
 - **§2.3:** the CDHZ authors' answers on O4, grinding and the typo; CMSZ19's Thm. 17, Combes's inequality and Zhandry's Lemma 5 added.
@@ -147,7 +152,7 @@
 - Up to four scalars wait. A fifth one flushes the four waiting first.
 - Tag 1 marks every prover scalar, roots included as two scalars. Tag 4 marks a grinding nonce. No other tag values exist.
 
-**Seed.** Start from the all-zero state, write the IV in lanes 0 to 3 and the public input in lanes 4 to 7, and permute once. Lanes 8 to 24 are zero, so the capacity starts at zero. The IV is Keccak-256(`"leanvm-v1"` ‖ bytecode).
+**Seed.** Start from the all-zero state, write the IV in lanes 0 to 3 and the public input in lanes 4 to 7, and permute once. Lanes 8 to 24 of this first permutation input are zero, so the seed *input* has capacity zero; the state after the seed is the permutation's output, and its capacity is pseudo-random [V: L13 §1]. The IV is Keccak-256(`"leanvm-v1"` ‖ bytecode).
 
 **Squeeze.**
 - Every challenge is lanes 0 and 1 of its own permutation output.
@@ -700,7 +705,7 @@ A database $D$ is an injective partial function on $\{0,1\}^{1600}$.
 
 - **Rooted pairs** $R(D)$: the least subset of $D$ such that $(x,y) \in R(D)$ whenever $\mathsf{kcap}(x) = 0$, or whenever $\mathsf{kcap}(x) = \mathsf{kcap}(y')$ for some $(x',y') \in R(D)$.
   - Every Keccak-256 evaluation is a rooted chain, since it starts from the zero state.
-  - Every transcript path is rooted: the seed has zero capacity [V at `64f80302`], and chaining on 576 bits implies chaining on 512.
+  - Every transcript path is rooted: the seed's input has zero capacity [V at `64f80302`; L13 §1 at `ca09ce81`], and chaining on 576 bits implies chaining on 512.
 - **Transcript path** for statement $x$: pairs $(x_1,y_1),\dots,(x_m,y_m) \in D$ where $x_1$ is the seed of $x$, $\mathsf{cap}(x_{j+1}) = \mathsf{cap}(y_j)$, and each rate is a valid encoding (absorbed items, or zero). It decodes to a view: the prover scalars (nonces included) and the group outputs.
 - **Digest of a pair**: $\mathsf{dig}(y)$, taken for *every* pair, whatever role it plays.
 - **Slots**: the 256-bit values a rooted input carries.
@@ -711,7 +716,12 @@ A database $D$ is an injective partial function on $\{0,1\}^{1600}$.
 
 **Why one database removes O1, O3, O4 and domain separation [I; this takes effect once Q1 holds].**
 - The extractor reads down from a root, and at each step takes the unique rooted pair with the required digest and format. Digests are role-free, so trees, the IV hash and the transcript need no independent oracles.
-- Coincidences between transcript calls and Keccak-256 *intermediate* calls are harmless. For example, the seed has the shape of the first block of a longer Keccak-256 message.
+- Coincidences between transcript calls and Keccak-256 *non-final* calls are harmless [I]. What is possible [V: L13 §3 and §4]:
+  - The seed input equals the first permutation input of any message $\mathrm{IV} \| \mathrm{PI} \| 0^{72} \| T$ with $|M| \ge 136$. A 256 B leaf at level 1 or deeper is such a message, fully prover-chosen and untagged.
+  - Since overwriting a rate is XOR with a known value, any later duplex call can be replayed as a non-final Keccak-256 block. A 512 B level-0 leaf would replay the seed and the next two duplex calls, but only if `lanes = 64`, since level-0 leaves start with $64 - \texttt{lanes}$ verifier-inserted zero words. Whether `lanes = 64` is reachable is open (L14).
+  - A final, padded Keccak-256 call ends its block in byte `0x80` or `0x81`, so its lane 16 differs from every transcript call's unless there is a 512-bit capacity collision. So no digest-producing call coincides with a transcript call.
+  - The prover could compute every replayed output itself, so this is not an attack. It is the formal reason the transcript and Keccak-256 are not independent oracles in the real scheme.
+- Lean's classical transfer handles exactly this [V: L13 §5]: its simulator answers a fresh forward query at a non-final rooted node from $F$ and a padded one from $H$, under a duplex discipline on the honest calls (`AdmissibleVm`, `Rpm/Duplex.lean:47-48`: every transcript call keeps lanes 16 to 24 of the zero state or of an earlier answer). A quantum Q1 or Q2-P should take the same discipline as a hypothesis [I].
 - This corrects the skeleton's Lemma B.3: only digest-producing calls matter, and they are covered without labels.
 
 ### 7.4 Lemma K (classical flip probabilities) [proved here]
@@ -890,6 +900,14 @@ Results:
 
 **Suggested target change:** leading term $(t + V_g + 1)(t + V_g)$ with $V_g := 1 + k + k\cdot\texttt{absorbMax}$, an extra term $c_4\,T^2 M \sqrt{\ell/|\mathsf{Cap}|}$ plus the in-tree tail, and a hypothesis that all seeds share one capacity. Or keep the current target as a stronger conjecture.
 
+**Where Model II sits (from L13)** [V: L13 §5, quoting `Common/Keccak.lean:20-24`, `Indiff2/Bound.lean:35-44` and `LeanVMRpm.lean:29-40`]:
+- Lean's classical proof first applies `keccak256_transfer2`, which moves the event from the random-permutation model to two independent oracles: a random oracle $H$ on messages and a random function $F$ on states, which the duplex calls directly. The cost is $(Q + 13708\cdot 2^{30})^2/2^{508}$. The main bound `soundnessErrorAS` is proved in that two-oracle model.
+- That two-oracle model is Model II. Model I, where the transcript is a prefix oracle per history, is one abstraction further.
+- So the quantum programme splits more cleanly than in v0.8 [I]:
+  - **Model II, Fiat-Shamir part:** Theorem Q2-II, done here.
+  - **Model II, composition:** Q2-comp, open. With it, Theorem A_II is the quantum counterpart of `soundnessErrorAS`.
+  - **QRPM to Model II:** a quantum `keccak256_transfer2` under the same duplex discipline, open. Call it Q-transfer. Quantum indifferentiability results of this kind so far are either blocked (ACMT, PR #760) or loose, so the direct route (Q1 with Q2-P) may still give the better number.
+
 **Why not CMSZ19 (route A of v0.8's plan)** [V: §2.3]:
 - Its Thm. 17 needs an injective padding whose last bit is nonzero. leanVM's overwrite duplex has no padding and absorbs zero blocks, so the theorem does not apply as stated.
 - Its simulator rebuilds the sponge graph with extra random-oracle queries, which would change the query count fed into Thm. 6.9.
@@ -938,7 +956,8 @@ Results:
 ## 10. Open problems
 
 - **OP1 = Q1 + Q2-P:** a tight QRPM bound with knowledge soundness. This is the standalone paper. Q2 in Model II is done (§7.8); Q2-P is its permutation version.
-- **Q2-comp:** CDHZ Thm. 11.3 with a duplex Fiat-Shamir oracle over one random function. This would make Theorem A_II a theorem.
+- **Q2-comp:** CDHZ Thm. 11.3 with a duplex Fiat-Shamir oracle over one random function. This would make Theorem A_II a theorem, the quantum counterpart of Lean's `soundnessErrorAS`.
+- **Q-transfer:** a quantum version of Lean's `keccak256_transfer2` (random permutation to $H$ plus $F$, under the duplex discipline). With Q2-comp it is an alternative to Q1 with Q2-P (§7.8).
 - **Lean target Q2 (QROM):** as stated, it is stronger than Theorem Q2-II in three places (§7.8). Either adjust it or keep it as a conjecture.
 - **OP2:** repair the ACMT route, or prove indifferentiability for a mixed-absorption sponge. This needs a check of whether v0.1's overwrite-sponge (Msponge) bound depends on Lemma 7.6 (task Rd3).
 - **OP3 (closed in v0.7):** O4, shared-oracle Merkle multi-extraction in Model I (§6.5, task Rd6). The online error grows by $(k_c+2)/3$; nothing else changes.
@@ -969,7 +988,9 @@ Results:
 - **L12 (for Theorem C).** The recursion guest's verifier (`guests/`, `crates/aggregation`) is a separate implementation. Run L10's checks (a) to (c) on it. `aggregation/src/child.rs:16` calls `verifier::derive_config`, which suggests the same shape source [I].
 - **Lean (optional).** The Lean `pairUp` and Rust's `next == index ^ 1` agree on ascending, deduplicated positions. L10 inferred this; it is a small Lean lemma.
 
-- **L13 (new in v0.9: seed against Keccak-256 layout).** In Model I and Model II the transcript and Keccak-256 are separate oracles. In leanVM they share Keccak-f. The seed state (IV in lanes 0 to 3, public input in lanes 4 to 7, zero capacity) can equal the first permutation input of Keccak-256 on a crafted message, for example a 512-byte level-0 leaf. Confirm the byte-to-lane maps of both, whether such a collision is reachable, and how Lean's RPM transfer handles it. This feeds the QRPM composition (§7.3), not Model I or II.
+- **L13, done** (`l13-report.md`): results in §7.3 and §7.8. Its seven "not done" items are left open; the only one that matters formally is L14.
+- **L14 (optional).** Is `lanes = 64` reachable at level 0, that is, can the announced sizes make `placed` exceed $63/64 \cdot 2^{n}$ (`layout.rs:586`, `597-599`, `lib.rs:266-282`)? It decides whether a level-0 leaf can replay three transcript calls. Formal only; no attack follows either way.
+- **L13 task text, as first posed (kept for the record).** In Model I and Model II the transcript and Keccak-256 are separate oracles. In leanVM they share Keccak-f. The seed state (IV in lanes 0 to 3, public input in lanes 4 to 7, zero capacity) can equal the first permutation input of Keccak-256 on a crafted message, for example a 512-byte level-0 leaf. Confirm the byte-to-lane maps of both, whether such a collision is reachable, and how Lean's RPM transfer handles it. This feeds the QRPM composition (§7.3), not Model I or II.
 
 **Python:**
 - **Py1:** recompute `theoremA_bounds_v0.7.py` with exact rationals, using `params_v02.py`'s tables.
