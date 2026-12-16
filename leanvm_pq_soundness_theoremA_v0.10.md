@@ -40,7 +40,7 @@
   - **Theorem Q2-II has no open steps left.** Zhandry's Lemma 5 and the union step in Combes's proof were checked against the papers, and the Cor. 5.8 step against CDHZ p. 34. The knowledge form, Theorem Q2-II-K, is written out.
   - **Q2-comp does not follow as a black box** (§7.9). CDHZ's BCS proof answers each Fiat-Shamir query from the commitments in that query's input (Lemma 11.10, Construction 11.9, step 2c), and a duplex query does not contain them. The proposed route is a direct proof with one partition over both databases. Its commutator step (Lemma E) is proved, and three items remain.
 - **Third amendment: two findings from the agents.**
-  - **Lean check of Q2-II.** Lemma A, Lemma D Claims 1 and 2, and Claim 3's counting are machine-checked. **Claim 2 was false as written**: it needs hypothesis (shape), that a group's number of extra blocks does not depend on the move. leanVM meets it by L10 [I]. Theorem Q2-II now assumes it (§7.8).
+  - **Lean check of Q2-II.** Lemmas A, B and D are now machine-checked in full (draft PR #1547, standard axioms, no `sorry`). **Claim 2 was false as written**: it needs hypothesis (shape), that a group's number of extra blocks does not depend on the move. leanVM meets it by L10 [I]. Theorem Q2-II now assumes it (§7.8).
   - **leanVM `main` moved** (§1, "Pin"). PR #1160 (2026-12-13) switched to a 192-bit field and plain WHIR, and set the per-group target to $2^{-128}$, with grind credit capped at 64 bits. The README now says "128-bit ROM (64-bit QROM)". Everything in this draft is pinned to `ca09ce81`. With $\varepsilon^* = 2^{-128}$ and the other parameters held, Theorem A_I gives **59.84 bits** (60.71 with constant 24); the Grover ceiling is 63.65. The README's 64 bits is above both. Re-pinning is task L15.
 - **Headline: 59.84 bits at leanVM `main` (`bc52cb9742`), in Model I (Theorem A_I) and in Lean's two-oracle model (Theorem A_II, on paper; 60.34 with its own coefficient, pending an independent check); 58.34 at `ca09ce81`.**
 
@@ -157,6 +157,7 @@
 **v0.10 changes:**
 - **L16 (§6.8):** O1 to O5 re-checked at main.
 - **Theorem A_II (§7.9):** the direct proof, replacing v0.9's "route proposed". Script Section 5d (`theorem_A_II_direct`).
+- **Lean, second pass (draft PR #1547):** Lemma B proved in full and Claim 3's prefix-level step formalized; §7.8's status paragraph updated.
 - **Theorem A_II, second pass:** the four [I] steps closed (hybrid swap, reductions, Merkle flip count, prefix consistency); the proof's own coefficient 2 stated, with 60.34 bits at main, while the headline keeps Thm. 11.3's 4. Script Section 5d prints both.
 - **Re-pin to main (L15):** TL;DR, the "Pin" table above, §7.8's numbers at main, §9's table, and tasks L15 (done), L16 and Py4 (§11). Script v0.10: `Q2II_MAIN` and Section 5c.
 
@@ -939,10 +940,19 @@ $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}
    - **A new tangle** needs the orbit of $\mathsf{cap}(u)$ to repeat ($\rho_{\text{cyc}}(h)$), or to meet, within $L$ steps, one of the at most $|D|(L+1)$ capacities $F^b(\mathsf{cap}\,D(x'))$ or one of the $s_0$ seed capacities.
    - **A new escaping prefix** either passes through $x$ and continues into a recorded entry, which needs the orbit of $\mathsf{cap}(u)$ to meet one of the $|D| + 1$ recorded input capacities within $L$ steps; or it ends at $x$. In that case its part before $x$ is a $D$-valid prefix, unique by Claim 2, so it escapes with probability $\beta_h(B) \le \varepsilon_h$. ∎
 
-**Formalization status of Lemmas A, B and D** [V: Lean, branch `q2-model2-classical` of `aryaethn/VCV-io` at `4c41093e`, on PR #1509 at `cc9eba7`; `lean-q2-classical-report.md`]:
-- **Machine-checked, standard axioms only:** Lemma A; Lemma D Claims 1 and 2 (under (shape) and the bound on $L$); the counting part of Claim 3 ($|\{c : \text{orbit meets } A\}| \le |A|M$, and the bound $(|D|(L+2) + s_0 + 1)\,M\,|\mathsf{Rate}|$ on bad outputs).
-- **Stated with `sorry`:** Lemma B. Mathlib lacks the lazy-sampling tools its proof uses; the arithmetic was re-checked by hand.
-- **Not formalized yet:** the prefix-level step of Claim 3 (a new escaping prefix either links into a recorded entry or ends at $x$), Lemma C, and the assembly with Cor. 5.8 and Zhandry's Lemma 5.
+**Formalization status of Lemmas A, B and D** [V: Lean, draft PR #1547 to `Verified-zkEVM/VCV-io` (branch `q2-model2-classical` of `aryaethn/VCV-io`, head `90591ef2`), stacked on PR #1509 at `cc9eba7`; `lean-q2-classical-report.md`, both passes]:
+- **Machine-checked, standard axioms only, no `sorry`** (191 theorems in four files; `lake build VCVio` passes):
+  - **Lemma A.** `duplexChain_succ_eq_squeezeVec`, `duplexChain_eq_chainVec`.
+  - **Lemma B, in full.** `inTree_tail_target`, with the statement of §7.8. The proof follows the paper: the analytic iteration (B1), the generating-function bound for the backward exploration (B2), and Markov with the union bound (B3). B2 is proved by summing over boxes of functions, which avoids conditional expectations. The only detail the paper left implicit: the bound on the next layer's mean uses $|B| \le |Q|$ (unexplored points against pool of values).
+  - **Lemma D, Claims 1 and 2,** under (shape) and the bound on $L$.
+  - **Lemma D, Claim 3.** The counting part; the prefix-level step, as a three-way split: an old escaping prefix, a link through $x$ (`mem_prior_imp_badOutputs`), or a $D$-valid prefix ending at $x$ (`Pfx.cases_update`); and the flip statement `flip_imp_escapeAt`.
+- **Two refinements the formalization made.**
+  - The escape predicate depends on the database, since a group's context is replayed along $D$. It must agree on extensions of $D$ (`EscCoherent`), which `escapeAt_coherent` proves for the escape of §7.8.
+  - The case split of Claim 3 needs the escaping prefix's end to be recorded in the new database, as the definition of escaping already says.
+- **Not formalized yet:**
+  - that the replay's challenge equals the extraction from `chainVec` (only built into `EscapeAt`);
+  - Lemma C;
+  - the assembly with Cor. 5.8 and Zhandry's Lemma 5.
 
 **Proof of Theorem Q2-II.**
 1. **Fix $h$** and give the adversary $h$ as a fixed function, as in CDHZ's Lemma 6.7. The reduction runs the adversary, then replays its claim: $V_g$ classical queries to $g$, and some to $h$.
@@ -1090,7 +1100,7 @@ The headline form equals Theorem A_I to two decimals.
   - the reductions for $G_0' \to G_2$ (Construction 11.13's Fiat-Shamir steps);
   - the Merkle flip count (Lemma 8.8');
   - prefix consistency (Def. 7.1(2)).
-- What the proof still lacks is an independent reader. It is a paper proof by me, not machine-checked, and Lemmas B and C are formalized only in part (§7.8).
+- What the proof still lacks is an independent reader. It is a paper proof by me, not machine-checked. Of its classical lemmas, A, B and D are machine-checked; Lemma C is not (§7.8).
 
 **What it means.**
 - Theorem A_II holds in the model of Lean's own `soundnessErrorAS`: a random oracle $H$ and a random function $F$ on states (§7.8, L13).
