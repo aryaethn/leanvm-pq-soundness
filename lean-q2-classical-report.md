@@ -247,3 +247,97 @@ McDiarmid would follow from the last one with the Doob martingale `E[f | X_1..X_
 
 - §7.8's "Not formalized yet" list: the bridge lemma is done (`replayRoundsAux_succ_eq_chainVec`, `escapeAt_iff_mem_escapeSet`), and Lemma C's mean is done. What remains of Lemma C is the concentration half. The assembly with Cor. 5.8 and Zhandry's Lemma 5 is not formalized.
 - No gap found in the mean proof as written. The draft's text says "the inputs `(0, F^j(c))` for `j ≤ m-2` are distinct except with probability `Σ_{j<m-1} j/ρ`" and the formal count gives the same sum.
+
+# Fourth pass: McDiarmid by boxes, Combes's extension, and Lemma C's concentration half
+
+Branch `q2-model2-classical` of `aryaethn/VCV-io`, head `75a92da7`, on draft PR #1547 (still a draft).
+
+## Result
+
+- **Part 1 (McDiarmid, generic): done, no `sorry`.** `McDiarmidHoeffding.lean` and `McDiarmid.lean`, Mathlib-only.
+- **Part 2 (Combes's extension, generic): done, no `sorry`.** `CombesExtension.lean`, built on Part 1.
+- **Part 3 (Lemma C, concentration half, instantiated to `Cap`): not attempted.** Blocked by the time budget ("at most a working day in total" for Parts 1 and 2); see below for what it needs.
+- **Axioms.** All three files' theorems (41 total) use only `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`.
+- **Builds.** `lake build VCVio` passes (10,207 jobs); the repo's docstring, comment-fence, doc-name, expose-boundary and import checks pass.
+
+## Part 1: McDiarmid's inequality, by boxes
+
+Statement (`McDiarmid.mcdiarmid`). `ι` a `Fintype` with `DecidableEq`, `α : ι → Type` each a
+`Fintype`, `DecidableEq`, `Nonempty`; `F : (Π i, α i) → ℝ` with `∀ i x y`, differing only at `i` ⟹
+`|F x - F y| ≤ c i`. For `ε ≥ 0`,
+`#{x | F x - avg F ≥ ε} / #(Π i, α i) ≤ exp (-2 ε² / Σ (c i)²)`.
+
+- **`McDiarmidHoeffding.lean` (Hoeffding's lemma on a finite type, elementary calculus, no measure
+  theory).** `exp_le_secant`: the two-point convexity bound from `convexOn_exp`. `phi_le`: the
+  core fact `log ((1-p) + p eʰ) - ph ≤ h²/8`, via `deriv2_bound_le`, a generic lemma (`f 0 = 0`,
+  `f' 0 = 0`, `f'' ≤ M` everywhere ⟹ `f h ≤ M h²/2`): `f'` is globally antitone
+  (`antitone_of_hasDerivAt_nonpos`, since `f'' ≤ M` holds everywhere, not just on one side), which
+  places it on the right side of the line `M·id` on each side of `0`; a second, local, monotonicity
+  argument on each side (`antitoneOn_of_hasDerivWithinAt_nonpos`,
+  `monotoneOn_of_hasDerivWithinAt_nonneg`) then bounds `f - (M/2)·id²` itself. `finite_hoeffding`:
+  assembles these, with `a`, `b` the actual min and max of `g` (not an arbitrary enclosing
+  interval), to get the exact constant `c²/8`, not `c²/2`.
+- **`McDiarmid.lean` (the induction over coordinates, by boxes).** `sum_box_eq_sum_update` splits
+  a box by one coordinate's value (`Fintype.piFinset_update_eq_filter_piFinset_mem` plus
+  `Finset.sum_fiberwise`). `box_exp_moment`: for a box full on `S` and a point off it, with
+  `Σ F = M |box|`, `Σ exp (lam (F - M)) ≤ |box| exp (lam² (Σ_S c²)/8)`, by `Finset.induction_on S`.
+  Adding coordinate `i`: the sub-box means `Mv : α i → ℝ` (one per value of `i`) have mean `M`
+  (from the outer hypothesis) and are themselves bounded-difference by `c i`
+  (`reindex_update`, pairing the sub-boxes for `v` and `v'` via `Function.update`), so
+  `finite_hoeffding` bounds their contribution; multiplying the two bounds and folding in
+  `c i²` gives the step. `mcdiarmid`: the case `S = univ` of `box_exp_moment`, then Chernoff's
+  method at `lam = 4 ε / Σ c²` (the identity `lam² C/8 - lam ε = -2 ε²/C` holds, via Lean's
+  division-by-zero convention, even when `C = Σ c² = 0`, so no case split was needed there; a
+  case split was still needed inside `deriv2_bound_le`/`box_exp_moment`'s induction, for ordinary
+  reasons).
+
+## Part 2: Combes's extension
+
+Statement (`McDiarmid.combes`). `Y` a nonempty `Finset`, `p := 1 - |Y|/|Π i, α i|`, `F` Lipschitz
+on `Y` only, with weighted-Hamming constant `c`: `x, y ∈ Y ⟹ |F x - F y| ≤ wdist c x y`. For
+`ε ≥ 0`, `#{x | F x - avg_Y F ≥ ε} / #(Π i, α i) ≤ p + exp (-2 (max (ε - p Σc, 0))² / Σc²)`.
+`combes_union` is the same bound over a finite nonempty family `F b`, with `p` counted once:
+`+ |B| exp (...)` instead of `+ exp (...)`.
+
+- **`wdist`**: `Σ i, if x i = y i then 0 else c i`, stated with `ite`, not `Finset.filter`, so the
+  triangle inequality (`wdist_triangle`) is a single pointwise case split (`by_cases` three times,
+  `simp_all`) summed, rather than a set-inclusion argument.
+- **`fbar`** (the McShane–Whitney extension): `Y.inf' hY (fun y ↦ f y + wdist c x y)`.
+  `fbar_eq_on_Y`: `fbar = f` on `Y`, from the Lipschitz hypothesis. `fbar_bdd_diff`: `fbar` has
+  `c`-bounded differences *everywhere*, with **no** hypothesis on `f` off `Y`: only the triangle
+  inequality for `wdist`, via `Finset.exists_mem_eq_inf'` to name the minimizing point and a
+  two-line `calc`. `fbar_avg_le`: `avg fbar ≤ avg_Y f + p Σc`, from the single pointwise bound
+  `fbar x ≤ avg_Y f + Σc` (true for *every* `x`, via the point minimizing `f` on `Y`), applied only
+  to the `p |Π i, α i|` points of `Yᶜ` (on `Y`, `fbar = f` exactly).
+- **`combes`**: splits `{F x - avg_Y F ≥ ε}` into `Yᶜ` (bounded by `p`) and its intersection with
+  `Y` (where `F = fbar`), then applies `mcdiarmid` to `fbar`. The one place the draft's
+  `(ε - p Σc)⁺` needed care: the implication "`fbar x - avg_Y F ≥ ε` ⟹ `fbar x - avg fbar ≥
+  ε - p Σc`" only goes the right way when `ε - p Σc ≥ 0`; the proof case-splits on its sign, using
+  the trivial bound `≤ 1` when it is `≤ 0` (`exp` of `0` is `1`, so the target bound is still met).
+- **`combes_union`**: the same proof, with a `Finset.card_biUnion_le` step for the union over `B`
+  inside `Y`, and the complement `Yᶜ` still counted once.
+
+## Part 3: Lemma C, concentration half — not attempted
+
+What instantiating `combes`/`combes_union` to §7.8's Lemma C needs, for the next pass:
+
+- **The index type.** `ι := Cap`, `α := fun _ ↦ S` (so `Π i, α i` is `Cap → S`, matching
+  `h : Cap → S` in `lemmaC_mean`), reusing `DuplexSplitMean.lean`'s `zeroHalf`/`chainVec_succ_eq_cons`
+  link to the group vector.
+- **`Y`.** `{h | every depth-L in-tree of `capMap split h` has ≤ M points}`. Its density's
+  complement is `inTree_tail_target`'s bound `p_tree = 2 L |Cap| exp (-(M-1)/(L(2L+1)))`
+  (`RandomFunctionInTree.lean`).
+- **The bounded-differences constant.** The draft's bound (§7.8): changing `h` at one point `c*`
+  changes `β_h(B)` by at most `M/|Cap|`, *given* `h ∈ Y` (one of the two functions compared) —
+  i.e. the Lipschitz hypothesis is only needed on `Y`, matching `combes`'s hypothesis shape
+  exactly. Proving it needs: the points `c` whose squeeze vector depends on `h(0, c*)` are those
+  in `c*`'s first-hitting in-tree (within `m - 1 ≤ L` steps), bounded by `M` when `h ∈ Y`.
+- **The union.** `B` ranges over the finitely many `(move, round)` choices of `mathcal B`'s
+  moves (`≤ 2^ℓ` sets, per the draft); `combes_union`'s `F b` is `β_h(B_b)` as a function of `h`.
+- **The final bound.** Combining `combes_union`'s conclusion with `lemmaC_mean` (the draft's mean
+  term `β_B + m²/(2ρ)`, already proved) should give exactly the draft's displayed bound
+  `β_B + m²/(2ρ) + M√((ℓ+λ)ln 2/(2ρ)) + 2 p_tree M`, after choosing `ε` to make
+  `-2ε²/Σc² = -(ℓ+λ)ln 2` (i.e. the Chernoff exponent matches), and bounding `p_tree · |B|`
+  suitably — this last match (getting the stated bound's exact constants, as opposed to a bound of
+  the same shape) is itself not checked and may need a different choice of `ε` or `M` than the
+  obvious one.
