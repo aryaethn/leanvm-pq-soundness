@@ -10,14 +10,14 @@
 
 ## 0. TL;DR
 
-- **New in v0.10 (2): Theorem A_II is proved on paper** (§7.9). Q2-II is composed with the Merkle part directly, with one partition over both databases, because CDHZ's Thm. 11.3 cannot be used as a black box. At `main` it gives **59.84 bits** ($\le 1$ up to $t = 2^{59.84}$; 60.71 with the constant 24), the same as Theorem A_I. It holds in the model Lean's own classical bound `soundnessErrorAS` uses: a random oracle for Keccak-256 and a random function on states. Every step is now proved here or [V]. The proof's own coefficient, 2 where CDHZ have 4, gives 60.34 bits; the headline keeps CDHZ's 4 until the section has an independent check. What is left for a statement about the deployed permutation is the transfer from the permutation to that model (Q-transfer), or Q1 with Q2-P.
+- **New in v0.10 (2): Theorem A_II is proved on paper** (§7.9). Q2-II is composed with the Merkle part directly, with one partition over both databases, because CDHZ's Thm. 11.3 cannot be used as a black box. At `main` it gives **60.84 bits** ($\le 1$ up to $t = 2^{60.84}$; 61.71 with the constant 24): its leading term is $(1+2^{-40})\,80\,t^2\,2^{-128}$, the standalone Q2-II term, where CDHZ's route pays a factor 4. It holds in the model Lean's own classical bound `soundnessErrorAS` uses: a random oracle for Keccak-256 and a random function on states. An independent agent reviewed §7.8 and §7.9 (2026-12-16): no Critical finding, one Major (Keccak-256 queries after the extractor), fixed by one more hybrid. What is left for a statement about the deployed permutation is the transfer from the permutation to that model (Q-transfer), or Q1 with Q2-P.
 - **New in v0.10 (1): O1 to O5 hold at `main`** (§6.8, task L16). Every Lean fact they use is present on `pq-bridge-main`, and $\Pi_1$ loses its nonce.
 - **New in v0.10: the headline is re-pinned to leanVM `main`** (`bc52cb9742`, after PR #1160; from `l15-report.md`) [V: script v0.10, Sections 1f and 5c].
   - **Theorem A_I at main: $\le 1$ up to $t = 2^{59.84}$** ($\le 1/2$ up to $2^{59.34}$). With the constant 24 (provisional) it is $2^{60.71}$. The Grover ceiling is $2^{63.65}$. Recursion at depths 1, 2 and 3: 57.80, 55.79 and 53.79 bits.
   - **Why it moved.** Every group is now held to $2^{-128}$ after its grind (`anyCert_bound`), instead of $2^{-125}$. The only grind left is 17 bits before each WHIR query message, and Lean's 64-bit grind cap is never reached. The field is 192 bits, so $r_{\min} = 192$.
   - **What did not change** [V]: the seed, the duplex discipline (`AdmissibleVm`), nonzero-rate group starts (L7), hypothesis (shape), and Lean's route through `keccak256_transfer2`. Our `PQBridge` was rebased onto main and builds with no `sorry` (branch `pq-bridge-main`).
-  - **Counts at main:** $k \le 800$ (608 measured at stack_log 27), Lean's $q_V \le 12{,}767$, $k_c = 6$ (7 with the IV), $m_{\max} = 34$, $L = 33$. They enter only terms below $2^{-56}$ at $t = 2^{60}$.
-  - **Model II at main:** Theorem Q2-II stays $\le 1$ up to $2^{60.84}$; its lower-order terms are $2^{-130.4}$ at $t = 2^{58}$. The conditional Theorem A_II gives 59.84 bits, the same as A_I.
+  - **Counts at main:** $k \le 800$ (608 measured at stack_log 27), Lean's $q_V \le 12{,}767$, $k_c = 6$ (7 with the IV), $m_{\max} = 34$, longest zero-rate run 33 (the script takes $L = 2^{13}$, §7.8). They enter only terms below $2^{-56}$ at $t = 2^{60}$.
+  - **Model II at main:** Theorem Q2-II stays $\le 1$ up to $2^{60.84}$; its lower-order terms are $2^{-114.4}$ at $t = 2^{58}$. Theorem A_II (§7.9) also gives 60.84 bits.
   - **leanVM's own claims** [V]: the README says "128-bit ROM (64-bit QROM) soundness", which is half the ROM figure, as "62-bit QROM" was at `ca09ce81`. `formal/LIMITATIONS.md` says "Classical adversaries only, no quantum security". The best proved figure on our route is 4.2 bits below the README's.
 - **New in v0.9: Q2 is proved in Model II, one random function (§7.8, Theorem Q2-II)** [proved here on paper; not machine-checked].
   - **Model II.** The transcript duplex runs over one uniformly random function on $\{0,1\}^{1600}$ with quantum forward access, and Keccak-256 is a separate oracle. It sits between Model I (one prefix oracle per history) and the QRPM. It is the model of Lean's `q2_duplex_state_restoration_qrom_target`.
@@ -42,7 +42,7 @@
 - **Third amendment: two findings from the agents.**
   - **Lean check of Q2-II.** Lemmas A, B and D, the bridge to the protocol's escape bound, and Lemma C's mean half are machine-checked (draft PR #1547, standard axioms, no `sorry`). Left: Lemma C's concentration half, and the quantum assembly. **Claim 2 was false as written**: it needs hypothesis (shape), that a group's number of extra blocks does not depend on the move. leanVM meets it by L10 [I]. Theorem Q2-II now assumes it (§7.8).
   - **leanVM `main` moved** (§1, "Pin"). PR #1160 (2026-12-13) switched to a 192-bit field and plain WHIR, and set the per-group target to $2^{-128}$, with grind credit capped at 64 bits. The README now says "128-bit ROM (64-bit QROM)". Everything in this draft is pinned to `ca09ce81`. With $\varepsilon^* = 2^{-128}$ and the other parameters held, Theorem A_I gives **59.84 bits** (60.71 with constant 24); the Grover ceiling is 63.65. The README's 64 bits is above both. Re-pinning is task L15.
-- **Headline: 59.84 bits at leanVM `main` (`bc52cb9742`), in Model I (Theorem A_I) and in Lean's two-oracle model (Theorem A_II, on paper; 60.34 with its own coefficient, pending an independent check); 58.34 at `ca09ce81`.**
+- **Headline at leanVM `main` (`bc52cb9742`): 59.84 bits by CDHZ's Thm. 11.3 (Theorem A_I, Model I), and 60.84 by the direct proof (Theorem A_II, Lean's two-oracle model; reviewed by an independent agent, not yet by a human reader). At `ca09ce81`: 58.34 and 59.34.**
 
 - **New in v0.8: L10 is in, and Theorem A_I in Model I is proved.** All five bridging obligations O1 to O5 are done, and the bound is **58.34 bits** (knowledge soundness). Only L9 is left, and it is formalization only.
   - **Tree shapes [V: L10].** Every tree's depth and leaf size are functions of the eight announced scalars, the bytecode length and constants, and all of these are absorbed before the tree's root. The proof has no length fields. So O4 step (j) holds, and there is no protocol finding.
@@ -159,6 +159,7 @@
 - **Theorem A_II (§7.9):** the direct proof, replacing v0.9's "route proposed". Script Section 5d (`theorem_A_II_direct`).
 - **Lean, third pass (draft PR #1547):** the bridge from the replay to `IsRBREscapeBounded`, and Lemma C's mean half; McDiarmid confirmed absent from Mathlib.
 - **Lean, second pass (draft PR #1547):** Lemma B proved in full and Claim 3's prefix-level step formalized; §7.8's status paragraph updated.
+- **Theorem A_II, independent review (2026-12-16):** no Critical; M1 (Keccak-256 queries after the extractor) fixed by the hop $G_2 \to G_2'$; m5's factor $(1+\delta)$ adopted, giving 60.84 bits at main; m1 to m12 folded into §7.8 and §7.9. Script: `theorem_A_II_direct` modes, `Q2II_MAIN` with $L = 2^{13}$, $M = 2^{40}$.
 - **Theorem A_II, second pass:** the four [I] steps closed (hybrid swap, reductions, Merkle flip count, prefix consistency); the proof's own coefficient 2 stated, with 60.34 bits at main, while the headline keeps Thm. 11.3's 4. Script Section 5d prints both.
 - **Re-pin to main (L15):** TL;DR, the "Pin" table above, §7.8's numbers at main, §9's table, and tasks L15 (done), L16 and Py4 (§11). Script v0.10: `Q2II_MAIN` and Section 5c.
 
@@ -871,7 +872,7 @@ Here $t$ counts every permutation query, whether used for hashing or for the tra
 - $S_0 := \{0\} \times \mathsf{Cap}$ (zero rate) and $S_+ := S \setminus S_0$. Put $g := f|_{S_+}$ and $h := f|_{S_0}$. They are independent uniform functions.
 - $F(c) := \mathsf{cap}(h(0,c))$, a uniform random function on $\mathsf{Cap}$.
 - $V_g$: the most nonzero-rate calls in one replay (the seed, the starts and the nonzero extra blocks). $V_g \le 1 + k(1 + \texttt{absorbMax})$.
-- $L$: the longest run of consecutive zero-rate calls in one replay. $L \le \max_i m_i - 1 + \texttt{absorbMax}$.
+- $L$: a bound on every run of consecutive zero-rate calls in one replay. Lemma D's Claim 2 uses it in the form $m_i - 1 + \texttt{absorbMax} \le L$ for every $i$, as in Lean; any larger $L$ works (review m7).
 - $T_L(c) := \{c' : F^j(c') = c \text{ for some } 0 \le j \le L\}$, the depth-$L$ in-tree of $c$. $M_h := \max_c |T_L(c)|$.
 - $s_0$: the number of distinct seed capacities. leanVM has $s_0 = 1$, because every seed has capacity 0 [V].
 - $\ell$: $\log_2$ of the number of tuples (round, context, move).
@@ -906,12 +907,12 @@ and the next capacity is $F^{m_i-1}(c)$.
 
 **Lemma C (the induced escape probability)** [proved here; the concentration step uses Combes's Thm. 2.1]. For $B \subseteq S^m$ of density $\beta_B$, put $\beta_h(B) := \Pr_{y \leftarrow S}[\Phi_h(y) \in B]$.
 - **(mean)** $\mathbb E_h[\beta_h(B)] \le \beta_B + (m-1)(m-2)/(2\rho)$.
-- **(every $B$ at once)** Let $L \ge m - 2$ and let $\mathcal B$ have at most $2^\ell$ sets. With probability at least $1 - p_{\text{tree}} - 2^{-\lambda}$ over $h$, every $B \in \mathcal B$ has
+- **(every $B$ at once)** Let $L \ge m - 2$, $M \ge 2 + m^2/\rho$ (review m8 (ii)), and let $\mathcal B$ have at most $2^\ell$ sets. With probability at least $1 - p_{\text{tree}} - 2^{-\lambda}$ over $h$, every $B \in \mathcal B$ has
 $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}{2\rho}} + 2\,p_{\text{tree}}\,M.$$
 
 *Proof.*
 - **Mean.** Fix $y$ and sample $h$ lazily along the orbit of $c = \mathsf{cap}(y)$. The inputs $(0, F^j(c))$ for $j \le m-2$ are distinct except with probability $\sum_{j < m-1} j/\rho$. When they are distinct, the squeeze vector is uniform and independent of $y$, so $\Phi_h(y)$ is uniform on $S^m$.
-- **Bounded differences.** Write $\beta_h(B) = \rho^{-1}\sum_c \varphi_B(c, \Psi_h(c))$, where $\Psi_h(c)$ is the squeeze vector from $c$ and $\varphi_B \in [0,1]$ averages over the rate of $y$. Changing $h$ at one point $c^*$ changes $\Psi_h(c)$ only if $c^*$ is among the first $m-1$ orbit points of $c$. Those $c$ form the first-hitting in-tree of $c^*$, which the change does not alter. So on $\mathcal Y := \{M_h \le M\}$, $|\beta_h(B) - \beta_{h'}(B)| \le (M/\rho)\cdot|\{c^* : h(0,c^*) \ne h'(0,c^*)\}|$.
+- **Bounded differences.** Write $\beta_h(B) = \rho^{-1}\sum_c \varphi_B(c, \Psi_h(c))$, where $\Psi_h(c)$ is the squeeze vector from $c$ and $\varphi_B \in [0,1]$ averages over the rate of $y$. Changing $h$ at one point $c^*$ changes $\Psi_h(c)$ only if $c^*$ is among the first $m-1$ orbit points of $c$. Those $c$ form the first-hitting in-tree of $c^*$, which the change does not alter. So on $\mathcal Y := \{M_h \le M\}$, $|\beta_h(B) - \beta_{h'}(B)| \le (M/\rho)\cdot|\{c^* : h(0,c^*) \ne h'(0,c^*)\}|$. For several points at once: if the first $m-1$ orbit points of $c$ under $h$ avoid the set $\Delta$ of changed points, then $\Psi_h(c) = \Psi_{h'}(c)$. So the affected $c$ lie in $\bigcup_{c^* \in \Delta} T^h_{m-2}(c^*)$, and only $h \in \mathcal Y$ is needed (review m8 (i)).
 - **Concentration.** Combes's Thm. 2.1 with $c_i = M/\rho$, $\bar c = M$ and $\sum_i c_i^2 = M^2/\rho$ gives $\Pr[\beta_h(B) - m_B \ge \epsilon] \le p + \exp(-2\rho((\epsilon - pM)^+)^2/M^2)$. Here $p \le p_{\text{tree}}$ by Lemma B, and $m_B = \mathbb E[\beta_h(B) \mid \mathcal Y] \le (\beta_B + m^2/(2\rho))(1 + 2p)$.
 - Choose $\epsilon$ so the exponential is $2^{-\ell-\lambda}$, and take a union bound over $\mathcal B$. The event $h \notin \mathcal Y$ is counted once: on $\mathcal Y$ each $\beta_h(B)$ equals its extension $\bar\beta_h(B)$, and the tail of each extension is bounded by McDiarmid's inequality alone [V: Combes's proof, §2.3]. ∎
 
@@ -926,7 +927,7 @@ $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}
 
 **Claims.**
 1. $P^{(1)}$ is increasing, so adding an entry never leaves it.
-2. If $D$ is not tangled, the protocol satisfies (shape) and $L \ge m_i - 1 + \texttt{absorbMax}$ for every $i$, at most one $D$-valid prefix ends at any input $x$. **Without (shape) this is false** (the Lean check found the counterexample below).
+2. If $D$ is not tangled, the protocol satisfies (shape) and $m_i - 1 + \texttt{absorbMax} \le L$ for every $i$, at most one $D$-valid prefix ends at any input $x$. **Without (shape) this is false** (the Lean check found the counterexample below).
 3. $I(P_h, q) \le \varepsilon_h + \rho_{\text{cyc}}(h) + (q(L+2) + s_0 + 1)\,M_h/\rho$. Here $\varepsilon_h$ is the largest $\beta_h(B)$ over all (round, doomed context, move), and $\rho_{\text{cyc}}(h)$ is the fraction of $c$ whose orbit repeats within $L$ steps.
 
 *Proof.*
@@ -965,9 +966,9 @@ $$\beta_h(B) \le \beta_B + \frac{m^2}{2\rho} + M\sqrt{\frac{(\ell+\lambda)\ln 2}
    - One adversary query may split between $g$ and $h$: CDHZ's state-restoration prover may put a superposition of interface indices in its query register (Def. 6.1). Cor. 5.8's proof sums $\|[PU_iP, M]\|^2\,\mathrm{mass}(A, i, j)$ over interfaces $i$ within each step $j$, and the $h$-interface, an emulated fixed function, commutes with $M$ [V: CDHZ pp. 41 and 34].
    - Cor. 5.8's bound comes from Cauchy-Schwarz over the steps $j$ of $a_j := (\sum_i \|[PU_iP, M]\|^2\,\mathrm{mass}(A,i,j))^{1/2}$. Steps that query only $h$ have $a_j = 0$, so $(\sum_j a_j)^2 \le T_g \sum_j a_j^2$, with $T_g$ the number of steps that can touch $g$ [V: CDHZ p. 34].
 5. **Combine:** $\Pr[\text{win} \mid h] \le C(T_g+1)T_g\,I(P_h, T_g) + (T_g+1)V_g/\Sigma$, using $(\sqrt a + \sqrt b)^2 \le (1 + 1/T_g)a + (1 + T_g)b$.
-6. **Average over $h$.** Off the good event of Lemmas B and C, bound the probability by 1 (cost $p_{\text{tree}} + 2^{-\lambda}$). On it, Lemma D(3) and Lemma C bound $I(P_h, T_g)$ by $\varepsilon^* + \eta - L(L+1)/(2\rho) + \rho_{\text{cyc}}(h)$. Finally $\mathbb E[\rho_{\text{cyc}}(h)] \le L(L+1)/(2\rho)$, by the birthday bound on one orbit. ∎
+6. **Average over $h$.** Off the good event $\mathcal Y \cap \{\text{every extension concentrates}\}$ from Lemma C's proof, bound the probability by 1. This costs $p_{\text{tree}} + 2^{-\lambda}$, since $\mathcal Y$'s complement is counted once (review m8 (iii)). On it, Lemma D(3) and Lemma C bound $I(P_h, T_g)$ by $\varepsilon^* + \eta - L(L+1)/(2\rho) + \rho_{\text{cyc}}(h)$. Finally $\mathbb E[\rho_{\text{cyc}}(h)] \le L(L+1)/(2\rho)$, by the birthday bound on one orbit. ∎
 
-**Theorem Q2-II-K (knowledge form)** [proved here, following CDHZ Thm. 6.10]. Suppose the protocol has relaxed round-by-round knowledge soundness (CDHZ Def. 3.6) with knowledge state $\mathsf{KState}$, extractor $E_{\text{RRBR}}$, and per-group error $\kappa^*$ in the sense of `IsRBREscapeBounded` with "doomed" read as $\mathsf{KState} = 0$. Then Model II state restoration has straight-line knowledge soundness error bounded by the right-hand side of Theorem Q2-II with $\kappa^*$ in place of $\varepsilon^*$, and the extractor of Thm. 6.10: put $w_k := w'$ and run $w_{i-1} \leftarrow E_{\text{RRBR}}(x, (\Pi_1, vr_1, \dots, \Pi_i, vr_i), w_i)$ for $i = k, \dots, 1$, where the $vr_i$ are the challenges the replay derives.
+**Theorem Q2-II-K (knowledge form)** [proved here, following CDHZ Thm. 6.10]. Suppose the protocol has relaxed round-by-round knowledge soundness (CDHZ Def. 3.6) with knowledge state $\mathsf{KState}$, extractor $E_{\text{RRBR}}$, and per-group error $\kappa^*$. The escape event is CDHZ's $R_{\text{RRBR}}$: some $w$ with $\mathsf{KState}(tr, E_{\text{RRBR}}(tr\|vr, w)) = 0$ and $\mathsf{KState}(tr\|vr, w) = 1$ (CDHZ pp. 46 to 47; review m11). In this draft's shorthand that is "doomed" read as $\mathsf{KState} = 0$. Q2-II-K is used only through §7.9, where the duplex absorbs roots and scalars and the strings come from extraction. Then Model II state restoration has straight-line knowledge soundness error bounded by the right-hand side of Theorem Q2-II with $\kappa^*$ in place of $\varepsilon^*$, and the extractor of Thm. 6.10: put $w_k := w'$ and run $w_{i-1} \leftarrow E_{\text{RRBR}}(x, (\Pi_1, vr_1, \dots, \Pi_i, vr_i), w_i)$ for $i = k, \dots, 1$, where the $vr_i$ are the challenges the replay derives.
 *Proof.*
 - If the extracted witness fails while the output relation holds, Def. 3.6 gives a round where $\mathsf{KState}$ goes from 0 to 1, with grinding passed there. This is how Thm. 6.10's proof uses its relation $R_{\text{RRBR}}$ in place of $R_{\text{RBR}}$ [V: CDHZ pp. 46 to 47].
 - Steps 1 to 6 above use only two facts about "escaping": it is a classical predicate of the context and the group's outputs, and each move's set $B$ has density at most the per-group error. Both hold for $\mathsf{KState}$.
@@ -988,12 +989,14 @@ Results:
   - cycles $2^{-428.7}$;
   - everything else $2^{-576}$ or smaller.
 - On its own, Theorem Q2-II stays $\le 1/2$ up to $t = 2^{58.84}$ ($C = 80$), or $2^{59.71}$ ($C = 24$, provisional). That matches Model I's $\kappa^{sr}$: replacing a prefix oracle per history by one duplex over one function costs nothing visible.
-- **Theorem A_II** (v0.9 computed it as CDHZ Thm. 11.3 with Q2-II's knowledge form for $\kappa^{sr}$; v0.10 proves it directly, §7.9, with the same numbers): 58.34 bits at $C = 80$ and 59.21 at $C = 24$. These equal Theorem A_I's to two decimals. The extra Fiat-Shamir terms total $2^{-112.4}$ at $t = 2^{58}$.
-- **At main** [V: script v0.10, Section 5c; parameters `Q2II_MAIN`: $\varepsilon^* = 2^{-128}$, $m_{\max} = 34$, $L = 33$, $V_g < 2^{11}$, $M = 2^{24}$]: Theorem Q2-II is $\le 1$ up to $2^{60.84}$ ($2^{61.71}$ with $C = 24$), and its lower-order terms are $2^{-130.4}$ at $t = 2^{58}$. The shorter zero-rate runs let $M$ drop to $2^{24}$. The conditional Theorem A_II gives 59.84 bits (60.71), again equal to Theorem A_I.
+- **Theorem A_II** (v0.9 computed it as CDHZ Thm. 11.3 with Q2-II's knowledge form for $\kappa^{sr}$; that route is superseded by §7.9's direct proof): 58.34 bits at $C = 80$ and 59.21 at $C = 24$ by the v0.9 route. The direct proof gives 59.34 and 60.21 (§7.9).
+- **At main** [V: script v0.10, Section 5c; parameters `Q2II_MAIN`: $\varepsilon^* = 2^{-128}$, $m_{\max} = 34$, $V_g < 2^{11}$, $L = 2^{13}$, $M = 2^{40}$]: Theorem Q2-II is $\le 1$ up to $2^{60.84}$ ($2^{61.71}$ with $C = 24$), and its lower-order terms are $2^{-114.4}$ at $t = 2^{58}$.
+  - The true longest zero-rate run at main is 33 ($m_{\max} - 1$), since every absorbing call carries a tagged scalar. But Lemma D's hypothesis $m_i - 1 + \texttt{absorbMax} \le L$ needs a bound on all blocks per group, so the script takes $L = 2^{13}$, above the transcript's call count. With $M = 2^{24}$ and $L = 33$ the bound would break for $L$ above about 150 (review m7).
+  - Theorem A_II at main is in §7.9.
 
 **What this does not give.**
 - **The permutation case (Q2-P, open).** In a permutation, the zero-rate inputs' outputs are not independent of the others' (all outputs are distinct), and inverse queries reach both halves. So the split behind Lemma A fails.
-- **Composition (§7.9).** Theorem Q2-II is standalone state restoration, like Lean's standalone Q2. CDHZ's Thm. 11.3 does not compose with it as a black box, because its reduction reads the tuple of commitments from each Fiat-Shamir query's input, which a duplex query does not contain. §7.9 proves the composed Theorem A_II directly, with four [I] steps.
+- **Composition (§7.9).** Theorem Q2-II is standalone state restoration, like Lean's standalone Q2. CDHZ's Thm. 11.3 does not compose with it as a black box, because its reduction reads the tuple of commitments from each Fiat-Shamir query's input, which a duplex query does not contain. §7.9 proves the composed Theorem A_II directly (independently reviewed).
 
 **Comparison with the Lean target** (`q2_duplex_state_restoration_qrom_target`, `cc9eba7`). Three differences:
 1. **Leading term.** Mine is $C(T_g+1)T_g\,\varepsilon^*$ with $T_g = t + V_g$; the target has $c_1(t+k+1)(t+k)$ with a universal $c_1$. The difference is the verifier's own nonzero-rate calls (extra absorb blocks): Cor. 5.8 charges each like an adversary query. Chain lengths still do not enter. For leanVM the two differ by a factor of about $1 + 2^{-44}$.
@@ -1015,7 +1018,7 @@ Results:
 - Its simulator rebuilds the sponge graph with extra random-oracle queries, which would change the query count fed into Thm. 6.9.
 - The split above reaches CDHZ's leading term directly.
 
-### 7.9 Theorem A_II: Q2-II composed with the Merkle part, by a direct proof [proved here on paper, new in v0.10; every step proved here or [V]; not yet independently checked]
+### 7.9 Theorem A_II: Q2-II composed with the Merkle part, by a direct proof [proved here on paper, new in v0.10; reviewed by an independent agent on 2026-12-16: no Critical finding, one Major fixed]
 
 **Why CDHZ's Thm. 11.3 cannot be used as a black box** [V: CDHZ pp. 49 to 50 and 82 to 84].
 - Thm. 11.3 rests on Lemma 11.6. Its first hybrid, Lemma 11.10, answers every Fiat-Shamir query through Construction 11.9, step 2c. That step applies `MultiExtract` to the tuple of commitments $tic$ held *in the query's input register*. Def. 7.2's $\mathsf{Record}(U)$ is built the same way.
@@ -1027,7 +1030,7 @@ Results:
 - Keccak-256 is one shared compressed oracle $H$ for every Merkle tree and the IV (database $D_{VC}$, as in O3 and O4).
 - The IOR has relaxed round-by-round knowledge soundness with knowledge state $\mathsf{KState}$ and per-group error $\kappa^*$ (O5), and satisfies (shape).
 
-**The extractor** (item (c) of v0.9). $E(cx, \pi, cw', tr)$:
+**The extractor.** $E(cx, \pi, cw', tr)$:
 1. Let $tic$ be the IV commitment and every root in $\pi$, in absorption order.
 2. Query $U_{\mathsf{MultiExtract}}$ once on $|tic\rangle$, to get the IOR strings $(\Pi_i)$ (Construction 11.8, steps 4 to 6).
 3. Read the challenges $vr_i$ from the verifier's replay trace $tr$: group $i$'s outputs, then the challenge extraction.
@@ -1035,74 +1038,88 @@ Results:
 
 Its running time is that of Construction 11.8.
 
-**Hybrids** (item (b) of v0.9).
-- $G_0$: the real game. The prover queries $g$, $h$ and $H$. The verifier replays the duplex and checks the Merkle openings against $H$. Then $E$ runs.
-- $G_0 \to G_0'$: **move $E$'s one $U_{\mathsf{MultiExtract}}$ query before the verifier's $q_V$ Keccak-256 queries** [proved here, from Def. 7.3(2)].
+**Hybrids.**
+- **$G_0$: the real game.**
+  - The prover queries $g$, $h$ and $H$, and may also query $U_{\mathsf{MultiExtract}}$.
+  - The verifier replays the duplex and checks the Merkle openings against $H$ ($q_V$ queries). Then $E$ runs, and then the decider checks the two committed relations, querying $H$ again (CDHZ line 5935; review m9).
+- **$G_0 \to G_0'$: move $E$'s one $U_{\mathsf{MultiExtract}}$ query before the verifier's $q_V$ Keccak-256 queries** [proved here, from Def. 7.3(2)].
   - Each swap past one Keccak-256 query costs at most $\sqrt{\kappa_{\text{com}}}$ in norm, by Def. 7.3(2) (oracle commutativity).
   - The verifier's duplex calls commute with $U_{\mathsf{MultiExtract}}$ exactly: it acts only on $D_{VC}$ and its own registers, and $O_g$ and $O_h$ never touch $D_{VC}$.
-  - So the two final states are within $q_V\sqrt{\kappa_{\text{com}}}$, and $\Pr[G_0] \le 2\Pr[G_0'] + 2q_V^2\kappa_{\text{com}}$. This is the swap Lemma 11.10 charges $2q_V^2\kappa_{\text{com}}$ for.
-- $G_0' \to G_1$: **the verifier checks the opened answers against the extracted strings instead of $H$**, at cost $2\kappa_{\text{offline}}$, as in Lemma 11.12 [proved here].
+  - So the two final states are within $e := q_V\sqrt{\kappa_{\text{com}}}$. For every $\delta > 0$, $\Pr[G_0] \le (\sqrt{\Pr[G_0']} + e)^2 \le (1+\delta)\Pr[G_0'] + (1 + 1/\delta)\,q_V^2\kappa_{\text{com}}$. Lemma 11.10 charges the same swap $2q_V^2\kappa_{\text{com}}$, which is the case $\delta = 1$.
+- **$G_0' \to G_1$: offline extractability, at cost $2\kappa_{\text{offline}}$** (as in Lemma 11.12) [proved here].
+  - The verifier checks the opened answers against the extracted strings. The second decider check becomes membership of $(x', y^*, w')$ in $R'$, as in CDHZ's $G_2$ (line 6016).
   - The reduction is Construction 11.13 with its only two Fiat-Shamir steps replaced [V: CDHZ p. 93; steps 2(c) and 6 are the only steps that touch the Fiat-Shamir oracle]. Step 2(c) becomes "answer $f$-queries from a locally held compressed $g$ and the fixed $h$". Step 6 becomes "replay the duplex locally".
   - Def. 7.3(4)'s offline game never sees the Fiat-Shamir oracle. It sees only the commitments, the openings and $H$, so the reduction is a valid adversary for it.
-  - No Fiat-Shamir query triggers an extraction now, so the reduction's `MultiExtract` mass is $w_{\mathsf{MultiExtract}} + 1$, not $w_{\mathsf{MultiExtract}} + 2w_{FS} + 1$.
-- $G_1 \to G_2$: **extraction correctness**, at cost $\kappa_{\text{extract}}$ (Lemma 11.14, the same reduction) [proved here, for the same reason].
-- **$G_2$ wins** if the IOR verifier accepts the extracted strings with the replayed challenges and $E$'s witness fails.
+  - No Fiat-Shamir query triggers an extraction now. Construction 11.13's own step-5 extraction (CDHZ line 6857) existed only to feed them, so the reduction needs none: its `MultiExtract` mass is the prover's $w_{\mathsf{MultiExtract}}$ (review m12).
+- **$G_1 \to G_2$: extraction correctness, at cost $\kappa_{\text{extract}}$** (Lemma 11.14, the same reduction) [proved here]. The first decider check becomes $(x, y, w) \notin R$, as in CDHZ's $G_3$ (line 6047). That removes the decider's Keccak-256 queries.
+- **$G_2 \to G_2'$: drop the Merkle checks $b_{VC}$ from the win condition.** This can only raise the winning probability.
+  - It must come after the previous hop, because Lemma 11.14's bound uses $b_{VC} = 1$ (CDHZ line 7100).
+  - **In $G_2'$ no Keccak-256 query follows $U_{\mathsf{MultiExtract}}$** (review M1). The prover's queries all come before it, and the verifier's checks and the decider's queries are gone. So the database $E$ extracts from is the final $D_{VC}$.
+- **$G_2'$ wins** if the IOR verifier accepts the extracted strings with the replayed challenges and $E$'s witness fails.
 
-**The joint partition** (item (a) of v0.9). Fix $h$. For a database pair $(D_g, D_{VC})$:
+**The joint partition.** Fix $h$. For a database pair $(D_g, D_{VC})$:
 - For a $D_g$-valid prefix $p$ (§7.8), $tic(p)$ is the IV commitment and the roots absorbed along $p$.
 - $p$ is **escaping** if it ends at a recorded start $x$ of group $i$ and the group flips $\mathsf{KState}$ from 0 to 1. The flip is judged with outputs $\Phi_h(D_g(x))$, at the context $p$ determines, with strings $\Pi := \mathsf{MultiExtract}(tic(p), D_{VC})$.
-- $P^{(1)}$: $D_g$ is tangled, or some $D_g$-valid prefix is escaping. $P^{(2)}$ is the complement.
-- **No extraction "at query time" is needed.** The partition always reads the current $D_{VC}$, and every change of extraction is charged as a flip under an $H$-query (Lemma F). The win event of $G_2$ reads the final extraction, which is the extractor's.
+- $P^{(1)}$: $D_g$ is tangled, or some $D_g$-valid prefix is escaping. $P^{(2)}$ is the complement. $P^{(1)}$ grows with $D_g$, but is not monotone in $D_{VC}$.
+- **No extraction "at query time" is needed.** The partition always reads the current $D_{VC}$, and every change of extraction, whenever it happens, is a database transition charged as a flip under an $H$-query (Lemma F). The win event of $G_2'$ reads the final $D_{VC}$, which is the one $E$ extracts from.
 
 **Lemma E (blockwise commutator)** [proved here]. Let $M$ be the purified measurement of a partition of pairs $(D_g, D_{VC})$. Both $M$ and $O_g$ (which acts on $D_g$ only) are block diagonal in the basis of $D_{VC}$. So $\|[M, O_g]\|$ is the largest of the blocks' commutators, and Cor. 5.6 in each block gives $\|[M, O_g]\|^2 \le C\max_{D_{VC}} I(P|_{D_{VC}})$. The same holds for $O_H$, with blocks indexed by $D_g$. ∎
+- Cor. 5.6 and Cor. 5.8 need no monotonicity. Def. 5.3's instability is a maximum over both parts, and it covers removals and overwrites by the compressed oracle [V: review, against CDHZ Def. 5.3 and Thm. 5.4].
+- The prover's own $U_{\mathsf{MultiExtract}}$ queries are diagonal-controlled on $D_{VC}$ and act on other registers, so they commute with $M$ exactly and drop out of Cor. 5.8's count (review m2).
 
 **Lemma F (flip probabilities)**, for databases of size below $q$:
 - **(g)** With $D_{VC}$ fixed: $I_g \le \varepsilon_h + \rho_{\text{cyc}}(h) + (q(L+2) + s_0 + 1)M_h/\rho$ [proved here]. This is Lemma D(3) verbatim, with escape read as a $\mathsf{KState}$ flip. In a $D_{VC}$-block the strings are fixed, so each move's set $B$ is a fixed classical set of density at most $\kappa^*$.
-- **(H)** With $D_g$ fixed: $I_H \le ((k_c+1)\,|D_g| + 2q)/2^\sigma$ [proved here, from §6.5 (c)]. An $H$-query changes the partition only by changing the extraction of a live tuple $tic(p)$.
+- **(H)** With $D_g$ fixed: $I_H \le ((k_c+1)\,|D_g| + 2q)/2^\sigma$, in both directions [proved here, from §6.5 (c); review m1]. An $H$-query moves a pair between the parts only by changing the extraction of a live tuple $tic(p)$.
   - If $D_g$ is tangled, nothing changes.
   - If not, Lemma D(2) allows at most one prefix per recorded start. So there are at most $j \le |D_g|$ live tuples, each with at most $k_c$ Merkle roots plus the IV.
-  - Lemma 8.8' (§6.5 (c)) holds for any $j$ fixed tuples. It bounds the probability that a fresh Keccak-256 output changes the extraction of one of them by $(jk_c + 2q)/2^\sigma$ for a Merkle-class query. For an IV-class query the bound is $(j + 2q)/2^\sigma$. Both are at most the stated $I_H$.
+  - Lemma 8.8' (§6.5 (c)) holds for any $j$ fixed tuples. It bounds the probability that a fresh Keccak-256 output changes the extraction of one of them by $(jk_c + 2q)/2^\sigma$ for a Merkle-class query, and by $(j + 2q)/2^\sigma$ for an IV-class query. Both are at most the stated $I_H$.
+  - The parse of prefixes can depend on $D_{VC}$ through the bytecode length read from the IV's extraction (§6.5 (j)). But it changes only when the IV's extraction changes, which the IV-class count already charges (review m3) [I].
 - **(sub-tuples)** $tic(p)$ is a prefix of the claim's full tuple (absorption order, IV first). $\mathsf{MultiExtract}'$ is prefix-consistent (Def. 7.1(2), §6.5, Def. 7.3'), so $\mathsf{MultiExtract}'(tic(p), D)$ is the restriction of the full tuple's extraction [proved here].
 
 **Proof of Theorem A_II.**
-1. **Hybrids:** $\Pr[G_0] \le 2\big(\Pr[G_2] + 2\kappa_{\text{offline}} + \kappa_{\text{extract}}\big) + 2q_V^2\kappa_{\text{com}}$.
-2. **Winning implies the bad part.** If $G_2$ wins and the replayed $g$-values are recorded, then $D_{\text{final}} \in P^{(1)}$. By Def. 3.6, a failing extracted witness with an accepting verifier means some group flips $\mathsf{KState}$ at the extracted strings. That group's prefix is $D_g$-valid and escaping.
+1. **Hybrids:** for every $\delta > 0$, $\Pr[G_0] \le (1+\delta)\big(\Pr[G_2'] + 2\kappa_{\text{offline}} + \kappa_{\text{extract}}\big) + (1+1/\delta)\,q_V^2\kappa_{\text{com}}$.
+2. **Winning implies the bad part.** If $G_2'$ wins and the replayed $g$-values are recorded, then $D_{\text{final}} \in P^{(1)}$. By Def. 3.6, a failing extracted witness with an accepting verifier means some group flips $\mathsf{KState}$ at the extracted strings. That group's prefix is $D_g$-valid and escaping, and its strings are read from the final $D_{VC}$, the one $E$ used.
 3. **Zhandry, then Cor. 5.8.** Zhandry's Lemma 5 for $g$ ($V_g$ pairs), then Cor. 5.8 with the two interfaces and Lemma E, give
-$$\Pr[G_2 \mid h] \le C(q+1)\big[(t+V_g)\,I_g + (t+q_V)\,I_H\big] + \frac{(q+1)V_g}{\Sigma}, \qquad q := t + V_g + q_V,$$
-where $q$ counts the steps that can touch $g$ or $H$ (CDHZ p. 34).
-4. **Average over $h$** as in Theorem Q2-II: $I_g$ becomes $\kappa^* + \eta$, at failure cost $p_{\text{tree}} + 2^{-\lambda}$. The contexts now carry the extracted IOR strings, so $\ell \le 2^{40}$ [I: stacks of at most $2^{30}$ words]. ∎
+$$\Pr[G_2' \mid h] \le C(q+1)\big[(t+V_g)\,I_g + t\,I_H\big] + \frac{(q+1)V_g}{\Sigma}, \qquad q := t + V_g.$$
+   Here $q$ counts the steps that can touch $g$ or $H$ (CDHZ p. 34), and in $G_2'$ only the prover queries $H$.
+4. **Average over $h$** as in Theorem Q2-II: $I_g$ becomes $\kappa^* + \eta$, at failure cost $p_{\text{tree}} + 2^{-\lambda}$. The contexts now carry the extracted IOR strings, so $\ell \le 2^{40}$ [I: stacks of at most $2^{30}$ words; even $\ell = 2^{60}$ leaves $\eta$ near $2^{-111}$ (review m10)]. ∎
 
-**Theorem A_II** (knowledge soundness in Model II plus an independent Keccak-256; (shape) assumed). For every $t$-query adversary,
-$$\kappa(t) \le 2\Big[C(q+1)\big((t+V_g)(\kappa^* + \eta) + (t+q_V)\,I_H\big) + \frac{(q+1)V_g}{\Sigma} + p_{\text{tree}} + 2^{-\lambda}\Big] + 2\kappa_{\text{extract}} + 4\kappa_{\text{offline}} + 2q_V^2\kappa_{\text{com}},$$
-with $I_H = ((k_c+1)(t + V_g) + 2(t+q_V))/2^\sigma$.
-- **The coefficient 2.** It comes from the one swap in step 1, $(\sqrt a + \sqrt b)^2 \le 2a + 2b$. CDHZ's Thm. 11.3 has 4, because Lemma 11.10 also pays for its online-extraction hop. Here online extraction sits inside the partition, as the $I_H$ term, so that hop is never made.
-- **The headline keeps Thm. 11.3's coefficients:** 4 on the Fiat-Shamir part, $4\kappa_{\text{extract}}$ and $8\kappa_{\text{offline}}$. That form follows from the one above. I use it until this section has an independent check, since the factor 2 is new.
-- The same direct argument with Model I's prefix oracles would give the factor 2 for Theorem A_I too [I: not written out].
+**Theorem A_II** (knowledge soundness in Model II plus an independent Keccak-256; (shape) assumed). For every $t$-query adversary and every $\delta > 0$,
+$$\kappa(t) \le (1+\delta)\Big[C(q+1)\big((t+V_g)(\kappa^* + \eta) + t\,I_H\big) + \frac{(q+1)V_g}{\Sigma} + p_{\text{tree}} + 2^{-\lambda} + 2\kappa_{\text{offline}} + \kappa_{\text{extract}}\Big] + \Big(1+\frac1\delta\Big)q_V^2\kappa_{\text{com}},$$
+with $q = t + V_g$ and $I_H = ((k_c+1)(t + V_g) + 2t)/2^\sigma$, where $k_c$ counts Merkle trees (6) and the $+1$ is the IV.
+- **The coefficient.** The only lossy step is the one swap in step 1. With $\delta = 2^{-40}$ the leading term is $(1 + 2^{-40})\,C\,t^2\kappa^*$, and the commutation term is $2^{-123.4}$ at $t = 2^{58}$ (review m5).
+  - CDHZ's Thm. 11.3 has coefficient 4, because Lemma 11.10 also pays a separate online-extraction hop. Here online extraction sits inside the partition, as the $t\,I_H$ term.
+  - The first v0.10 text used $\delta = 1$ (coefficient 2). The headline used Thm. 11.3's 4.
+- **The coefficient 4 is not an independent hedge** (review m4). It follows from the bound above, so it rests on the same joint-partition argument.
+- The same direct argument with Model I's prefix oracles would remove Thm. 11.3's factor for Theorem A_I too [I: not written out].
 
-**Numbers** [V: script v0.10, Section 5d, $k_c = 7$; bound $\le 1$ up to]:
+**Numbers** [V: script v0.10, Section 5d; 6 trees plus the IV; bound $\le 1$ up to]:
 
-| Pin | as proved, $C = 80$ | as proved, $C = 24$ (provisional) | headline form, $C = 80$ | headline form, $C = 24$ |
+| Pin | as proved ($\delta = 2^{-40}$), $C = 80$ | same, $C = 24$ (provisional) | $\delta = 1$, $C = 80$ | Thm. 11.3's coefficients, $C = 80$ |
 |---|---|---|---|---|
-| leanVM `main` (`bc52cb9742`) | $2^{60.34}$ | $2^{61.21}$ | $2^{59.84}$ | $2^{60.71}$ |
-| `ca09ce81` | $2^{58.84}$ | $2^{59.71}$ | $2^{58.34}$ | $2^{59.21}$ |
+| leanVM `main` (`bc52cb9742`) | $2^{60.84}$ | $2^{61.71}$ | $2^{60.34}$ | $2^{59.84}$ |
+| `ca09ce81` | $2^{59.34}$ | $2^{60.21}$ | $2^{58.84}$ | $2^{58.34}$ |
 
-At `main`, $C = 80$ and $t = 2^{58}$, with the coefficients as proved:
-- leading $2^{-4.68}$;
-- Merkle offline $2^{-70.68}$;
-- Merkle flips ($I_H$) $2^{-71.36}$;
-- $\eta$ $2^{-121.4}$;
-- everything else below $2^{-160}$.
+At `main`, $C = 80$, $\delta = 2^{-40}$ and $t = 2^{58}$:
+- leading term $2^{-5.68}$;
+- Merkle offline $2^{-71.68}$;
+- Merkle flips ($t\,I_H$) $2^{-72.51}$;
+- $\eta$ $2^{-106.4}$;
+- commutation $2^{-123.4}$;
+- everything else below $2^{-200}$.
 
-The headline form equals Theorem A_I to two decimals.
+As proved, Theorem A_II's leading term equals the standalone Theorem Q2-II's. So composing with the Merkle part costs only the lower-order terms.
 
-**Status.**
-- Every step is now proved here or read in CDHZ [V].
-- The four steps v0.10 first marked [I] are closed:
-  - the swap in step 1 (Def. 7.3(2));
-  - the reductions for $G_0' \to G_2$ (Construction 11.13's Fiat-Shamir steps);
-  - the Merkle flip count (Lemma 8.8');
-  - prefix consistency (Def. 7.1(2)).
-- What the proof still lacks is an independent reader. It is a paper proof by me, not machine-checked. Of its classical lemmas, A, B and D and the mean half of C are machine-checked; the concentration half of C is not (§7.8).
+**Status and review.**
+- **Every step is proved here or [V], except two inferred side points:** $\ell \le 2^{40}$, and the parse dependence on the IV (Lemma F(H)). Neither moves a number.
+- **Independent review** (2026-12-16, a separate agent given only this draft, CDHZ's text and the script; report `independent-review-7.8-7.9.md`):
+  - no Critical finding;
+  - **Major M1:** Keccak-256 queries after the extractor's query (the Merkle checks and the decider). Fixed above by the hop $G_2 \to G_2'$, in the order CDHZ's Lemma 11.14 allows.
+  - **Minors m1 to m12:** folded into this section and §7.8, among them m5, the factor $(1+\delta)$.
+  - The reviewer re-ran the script, and every number then quoted matched.
+- **What it still lacks:**
+  - a human reader;
+  - a machine check of the quantum steps (the Lean status is in §7.8).
 
 **What it means.**
 - Theorem A_II holds in the model of Lean's own `soundnessErrorAS`: a random oracle $H$ and a random function $F$ on states (§7.8, L13).
@@ -1135,7 +1152,7 @@ The headline form equals Theorem A_I to two decimals.
 | Theorem A_I at main (`bc52cb9742`) | two independent random oracles, quantum access | proved; bridge rebased (L15), O1 to O5 restatement pending (L16) | **59.8** (60.7 if the constant 24 is confirmed) |
 | Theorem A_I at `ca09ce81` | same | proved (O1 to O5 done; L9 is formalization only) | 58.3 (59.2 if the constant 24 is confirmed, §6.7) |
 | Theorem Q2-II | transcript over one random function, forward quantum access | proved here on paper (§7.8) | $\kappa^{sr} \le 1/2$ up to $2^{58.84}$ |
-| Theorem A_II | Model II (Lean's two-oracle model) plus an independent Keccak-256 | proved here on paper (§7.9); not yet independently checked | 59.8 at main, 58.3 at `ca09ce81` (60.7 / 59.2 with constant 24); 60.3 at main with the proof's own coefficient |
+| Theorem A_II | Model II (Lean's two-oracle model) plus an independent Keccak-256 | proved here on paper (§7.9); reviewed by an independent agent | **60.8** at main, 59.3 at `ca09ce81` (61.7 / 60.2 with constant 24) |
 | Theorem A_P | one permutation with quantum two-sided access (QRPM) | target; needs Q1 and Q2 | 58.3 with CDHZ's constants; 61.0 only with constant 8 |
 | Theorem C, $d = 2$ | Model I under H_rel | union bound | 54.3 |
 | Grover attack | any | attack | ceiling: success 1/2 at $2^{62.15}$ |
@@ -1153,7 +1170,7 @@ The headline form equals Theorem A_I to two decimals.
 ## 10. Open problems
 
 - **OP1 = Q1 + Q2-P:** a tight QRPM bound with knowledge soundness. This is the standalone paper. Q2 in Model II is done (§7.8); Q2-P is its permutation version.
-- **Q2-comp, done on paper (§7.9).** Theorem A_II is proved directly, with one partition over both databases; every step is proved here or [V]. It is the quantum counterpart of Lean's `soundnessErrorAS`. Open: an independent check, and whether the coefficient 2 also holds for Theorem A_I.
+- **Q2-comp, done on paper (§7.9).** Theorem A_II is proved directly, with one partition over both databases, and reviewed by an independent agent. It is the quantum counterpart of Lean's `soundnessErrorAS`. Open: a human reader, and writing out the same direct argument for Theorem A_I.
 - **Q-transfer:** a quantum version of Lean's `keccak256_transfer2` (random permutation to $H$ plus $F$, under the duplex discipline). With Theorem A_II it is an alternative to Q1 with Q2-P (§7.8).
 - **Lean target Q2 (QROM):** as stated, it is stronger than Theorem Q2-II in three places (§7.8). Either adjust it or keep it as a conjecture.
 - **OP2:** repair the ACMT route, or prove indifferentiability for a mixed-absorption sponge. This needs a check of whether v0.1's overwrite-sponge (Msponge) bound depends on Lemma 7.6 (task Rd3).
