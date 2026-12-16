@@ -185,3 +185,65 @@ The paper proof was right as written; no gap found. One detail the draft leaves 
 ## What the draft needs
 
 The "Formalization status of Lemmas A, B and D" paragraph of §7.8 is now out of date: Lemma B is proved, and the prefix-level step and the flip statement are formalized. I did not edit the draft.
+
+# Third pass: the bridge lemma and the mean half of Lemma C
+
+Branch `q2-model2-classical` of `aryaethn/VCV-io`, head `92cee211`, on draft PR #1547 (still a draft; its body now lists both parts). The draft's §7.8 status paragraph was updated to the state after PR #1547 (`fd2699c`); it still lists the bridge lemma as open, and it is now proved (below).
+
+## Result
+
+- **Part 1 (bridge): done.** In `replayRoundsAux`, group `j`'s challenge is `extractChallenge j (chainVec split f u (chainLen j))` with `u = π (grpStartInput π s mv j)`, and its grinding check is `grindOk j _ (split u)`. `EscapeAt` is exactly the event that `IsRBREscapeBounded` bounds, with `ys = chainVec`.
+- **Part 2 (Lemma C, mean): done, no `sorry`.** A counting statement over functions, proved by summing over boxes as in B2.
+- **Axioms.** `Lean.collectAxioms` over all 223 theorems of the six files: only `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`.
+- **Builds.** `lake build VCVio` passes (10,201 jobs); the repo's docstring, comment-fence, doc-name, expose-boundary and import checks pass.
+
+## Files
+
+| File | Lines | Change |
+|---|---|---|
+| `DuplexSplitFlip.lean` | 399 | Part 1: bridge section |
+| `DuplexSplit.lean` | 443 | `chainVec_zero` |
+| `RandomFunctionOrbit.lean` | 464 | Part 2: the count (Mathlib-only imports) |
+| `DuplexSplitMean.lean` | 101 | Part 2: the link to `chainVec` |
+
+Commits: `d8e491d6` (Part 1), `92cee211` (Part 2).
+
+## Part 1: theorems as proved
+
+- `stepOfYs_ofFn`, `groupStepFn_eq_chainVec`: `groupStepFn π i ctx cap mn` has next context `extend … (extractChallenge i (chainVec split f (π x₀) (chainLen i)))` and first output `split (π x₀)`, where `x₀` is the start input, when `π = f` on zero-rate inputs. It uses `duplexChain_eq_chainVec` through `stepOfYs_congr`.
+- **`replayRoundsAux_succ_eq_chainVec`** (the bridge). For `π = f` on zero-rate inputs, `j + 1 ≤ k`, `i = ⟨j, _⟩`, `u = π (grpStartInput π s mv i)`:
+  - `(replayRoundsAux π s mv (j+1) _).1 = extend i (replayRoundsAux π s mv j _).1 (mv i).1 (extractChallenge i (chainVec split f u (chainLen i)))`;
+  - `(replayRoundsAux π s mv (j+1) _).2.2 = (replayRoundsAux π s mv j _).2.2 && grindOk i (mv i).2 (split u)`.
+- `escapeAt_iff_replay`: for a prefix `grp s mv j evs` that is a group start along `readOut f D`, with `u = readOut f D (grpStartInput …)`, `EscapeAt f D p u` iff the context before group `j` is doomed, `grindOk j (mv j).2 (split u)` holds, and the context after group `j` in the replay is not doomed. This is the statement about the replay.
+- `escapeSet i ctx m n` (the filter in the definition of `IsRBREscapeBounded`, as a `Finset`), `mem_escapeSet`, `IsRBREscapeBounded.density_escapeSet` (the bound is a density bound on it), and **`escapeAt_iff_mem_escapeSet`**: `EscapeAt f D (grp s mv j evs) u` iff the prefix is a group start, the context before group `j` is doomed, and `chainVec split f u (chainLen j) ∈ escapeSet j ctx (mv j).1 (mv j).2`. So the set `B` of §7.8 is `escapeSet`, and its density is at most `ε*` by `IsRBREscapeBounded`.
+
+Two remarks.
+- The memberships use `chainVec_zero` (`chainVec split f u n ⟨0, _⟩ = split u`), which is what makes "the grinding block `ys 0`" equal to `split u`.
+- `IsRBREscapeBounded` bounds the density of `escapeSet` among *uniform* vectors `ys`. The vector `chainVec split f u (chainLen j)` is uniform only on average over `h`. Passing from one to the other is Lemma C (the mean half is below; the concentration half is not formalized).
+
+## Part 2: Lemma C, mean
+
+Statement (`lemmaC_mean`, in `DuplexSplitMean.lean`; generic form `OrbitMean.sum_card_le`). Let `S = Rate × Cap`, `n : ℕ` and `B ⊆ S^{n+1}`. Then
+`(Σ_{h : Cap → S} #{y : S | (y, orbVec Prod.snd h y.2 n) ∈ B}) / (|S|^{|Cap|} · |S|) ≤ |B| / |S|^{n+1} + n (n - 1) / (2 |Cap|)`.
+With `m = n + 1` this is `β_B + (m-1)(m-2)/(2ρ)`. The left side is `E_h[β_h(B)]`, with `h` the zero-rate half of `f` (`zeroHalf`: `c ↦ split (f (split.symm (0, c)))`). `chainVec_succ_eq_cons` gives `chainVec split f (split.symm y) (n+1) = Fin.cons y (orbVec Prod.snd (zeroHalf split f) y.2 n)`, so the object counted is the group vector of Lemma A.
+
+Proof, by boxes (`RandomFunctionOrbit.lean`):
+- `Ev`: the orbit from `c` visits `n` new points, and its vector is in `A`. `count_ev_le`: in any box (`C = univ` off the visited set `T`), the functions with `Ev` are at most `|A| / |S|^n` of the box. Induction on `n`: split the box by the value `v` at `c` (`card_filter_box_eq_sum`, `card_box_update`); each part is a box, the next point is `cap v`, and the sets `A_v = {ψ | cons v ψ ∈ A}` partition `A` (`sum_card_cons`).
+- `Coll`: the orbit meets `T` or itself within `n` points. `count_coll_le`: at most `(n(n-1)/2 + (n-1)|T|)/|Cap|` of the box (the code states it with `n+1` points). The step is the same split; the values `v` with `cap v ∈ T ∪ {c}` are a `(|T|+1)/|Cap|` fraction, because each fibre of `Prod.snd` has `|Rate|` elements. At `T = ∅` this is the birthday sum `Σ_{j<n} j / |Cap|`.
+- `orbVec_mem_imp`: an orbit vector in `A` is an `Ev` or a `Coll` event. `sum_card_le` adds the two counts and sums over `y`.
+
+No probability library is used. The constant matches the draft's: `(m-1)(m-2)/(2ρ)`.
+
+## McDiarmid in Mathlib
+
+**Not present.** I searched the Mathlib pinned by VCVio (`fc4f59e5`, Lean `v4.36.0`, Nov 2026) and all packages in `.lake/packages` for "McDiarmid", "bounded differences", "Azuma" and "Hoeffding". There is no McDiarmid, and no bounded-differences inequality for functions of independent variables. What exists, all in `Mathlib/Probability/Moments/SubGaussian.lean`:
+- `ProbabilityTheory.measure_sum_ge_le_of_iIndepFun`: Hoeffding for a sum of independent sub-Gaussian variables.
+- `ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero` and `…_of_mem_Icc`: Hoeffding's lemma for a bounded variable.
+- `ProbabilityTheory.HasSubgaussianMGF.sum_of_hasCondSubgaussianMGF` and **`ProbabilityTheory.measure_sum_ge_le_of_hasCondSubgaussianMGF`**: the Azuma-Hoeffding inequality for an adapted process with conditionally sub-Gaussian increments, `μ.real {ω | ε ≤ Σ_{i<n} Y i ω} ≤ exp(-ε² / (2 Σ cY i))`.
+
+McDiarmid would follow from the last one with the Doob martingale `E[f | X_1..X_i]`, whose increments are bounded by `c_i` (so conditionally sub-Gaussian via Hoeffding's lemma). That needs conditional expectations on a product space and is not in Mathlib; I did not attempt it. Note the draft's Lemma C uses Combes's version for the *relaxed* case where the bound holds only on an event `𝒴`. That needs the extension argument of §2.3 on top of McDiarmid.
+
+## What the draft needs
+
+- §7.8's "Not formalized yet" list: the bridge lemma is done (`replayRoundsAux_succ_eq_chainVec`, `escapeAt_iff_mem_escapeSet`), and Lemma C's mean is done. What remains of Lemma C is the concentration half. The assembly with Cor. 5.8 and Zhandry's Lemma 5 is not formalized.
+- No gap found in the mean proof as written. The draft's text says "the inputs `(0, F^j(c))` for `j ≤ m-2` are distinct except with probability `Σ_{j<m-1} j/ρ`" and the formal count gives the same sum.
