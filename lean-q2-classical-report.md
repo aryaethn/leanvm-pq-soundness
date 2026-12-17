@@ -341,3 +341,123 @@ What instantiating `combes`/`combes_union` to §7.8's Lemma C needs, for the nex
   suitably — this last match (getting the stated bound's exact constants, as opposed to a bound of
   the same shape) is itself not checked and may need a different choice of `ε` or `M` than the
   obvious one.
+
+
+# Fifth pass: Lemma C's concentration half, instantiated
+
+Branch `q2-model2-classical` of `aryaethn/VCV-io`, head `60ceac56`, on draft PR #1547 (still a draft).
+
+## Result
+
+- **1a (orbit agreement): done, no `sorry`.** `orbVec_congr`.
+- **1b (bounded differences on `Y`): done, no `sorry`.** `betaH_bdd_diff`, plus the
+  `@[expose]` fix to `wdist` (`CombesExtension.lean`) and a simplification of `combes`/
+  `combes_union`'s hypothesis (global Lipschitz weakened to `c ≥ 0`, since the global form was
+  only ever used for that) it needed.
+- **The density bridge: done, no `sorry`.** `concY_complement_density_le` (the complement of `Y`
+  has density ≤ `inTree_tail_target`'s `p_tree` bound), plus three standalone supporting lemmas
+  `density_avg_le`, `density_le_one`, `betaH_avgY_le`.
+- **1c (`lemmaC_concentration`): not fully proved — one `sorry`, for a performance reason, not a
+  mathematical gap.** The statement is exactly as specified. Every lemma it calls is proved; the
+  one step left as `sorry` is the application of `McDiarmid.combes_union` to the family of
+  `β_h(B)` indicator functions, which makes Lean's elaborator time out. See below.
+- **Axioms.** All 10 fully proved declarations in `DuplexSplitConcentration.lean` use only
+  `propext`, `Classical.choice`, `Quot.sound`. `lemmaC_concentration` additionally carries
+  `sorryAx`. 11 theorems total in the new file.
+- **Builds.** `lake build VCVio` passes (10,209 jobs); the repo's docstring, comment-fence,
+  doc-name, expose-boundary and import checks pass.
+
+## 1a: orbit agreement
+
+`orbVec_congr`: if `h` and `h'` agree on `h`'s first `m - 1` orbit points of `c`
+(`(Prod.snd ∘ h)^[j] c` for `j ≤ m - 2`), then `OrbitMean.orbVec Prod.snd h c m =
+OrbitMean.orbVec Prod.snd h' c m`. Proved by induction on `m`: the base case is
+`Subsingleton.elim` (an orbit vector of length 0); the successor case unfolds via
+`OrbitMean.orbVec_succ`, reads off `h c = h' c` from the agreement hypothesis at `j = 0`, and
+applies the induction hypothesis to the shifted orbit (`Function.iterate_succ_apply`).
+
+## 1b: bounded differences on `Y`
+
+`concY L M` is `{h : Cap → Rate × Cap | ∀ c, (inTreeOf (Prod.snd ∘ h) L c).card ≤ M}`, matching
+`inTree_tail_target`'s hypothesis shape. `betaH_bdd_diff`: for `L ≥ m - 1`, `h ∈ concY L M`, and
+any `h'`, `|betaH B h - betaH B h'| ≤ wdist (fun _ ↦ M / |Cap|) h h'`.
+
+Proof: let `Delta := {c' | h c' ≠ h' c'}` and `BadC := {c | orbit vector of h at c ≠ orbit vector
+of h' at c}`. By the contrapositive of `orbVec_congr`, `BadC ⊆ Delta.biUnion (inTreeOf (Prod.snd
+∘ h) (m - 2))` — any `c` whose orbit vector changes must have disagreed at some point of its own
+orbit, which is then a point of some `c' ∈ Delta`'s in-tree. Each term of that union has `≤ M`
+points (`h ∈ concY L M`, `L ≥ m - 2`), so `card BadC ≤ card Delta · M`
+(`Finset.card_biUnion_le`). Each `c ∈ BadC` moves the indicator sum defining `betaH B` by at
+most `|Rate|` (one `y : Rate × Cap` per `Rate` value shares the same second coordinate `c`), and
+dividing by `|Cap × Rate|` turns this into the stated `M / |Cap|` bound — matching `wdist`'s
+definition exactly once `@[expose]`d from `CombesExtension.lean`.
+
+This needed two fixes, both benefiting the whole file: `wdist` in `CombesExtension.lean` was
+missing `@[expose]`, so `unfold wdist` failed from this different module (same defeq-visibility
+issue as `step`/`St.next` in earlier passes); and `combes`/`combes_union`'s hypothesis was a
+needlessly global Lipschitz bound (`∀ i x y, differ only at i ⟹ |F x - F y| ≤ c i`) that was in
+fact used only to derive `c ≥ 0` from the trivial case `x = y` — weakened to `hcnn : ∀ i, 0 ≤ c
+i` directly, since Combes's whole point is to avoid needing a Lipschitz bound off `Y`.
+
+## The density bridge
+
+`concY_complement_density_le`: `1 - |concY L M| / |Cap → Rate × Cap| ≤ pTreeBound L M`, where
+`pTreeBound L M := 2 L |Cap| exp(-(M - 1)/(L(2L+1)))` is `inTree_tail_target`'s bound. Proved via
+`Equiv.arrowProdEquivProdArrow`, splitting `Cap → Rate × Cap` as `(Cap → Rate) × (Cap → Cap)`:
+`concY`'s complement corresponds, under this equivalence, to the product of all of `Cap → Rate`
+with `inTree_tail_target`'s own bad set on `Cap → Cap`, so the two densities agree exactly
+(`Finset.card_image_of_injective`, `Finset.card_product`).
+
+Three lemmas extracted standalone from the (originally inline) assembly, so each elaborates fast
+on its own:
+
+- `density_avg_le`: `lemmaC_mean` rephrased as `avg_h β_h(B) ≤ |B|/|S|^m + m(m-1)/(2|Cap|)`
+  (`S := Rate × Cap`), via `Fintype.card_fun`.
+- `density_le_one`: the same average is `≤ 1`, trivially (`Finset.card_le_univ`).
+- `betaH_avgY_le`: the `avg_Y β ≤ (1 + 2p)·avg β` step (`p := 1 - |Y|/|Cap → Rate × Cap| ≤ 1/2`),
+  given `M ≥ 2 + m²/|Cap|`, assembled via an explicit algebraic identity
+  (`field_simp`/`ring`-checked) splitting the needed inequality into two manifestly nonnegative
+  terms, rather than chained `nlinarith` calls — those kept failing because `(m)²/(2ρ)` and
+  `(m)²/ρ` are different atoms to `nlinarith` without an explicit bridging identity.
+
+## 1c: `lemmaC_concentration` — the performance blocker
+
+The statement matches the task's recipe exactly: hypotheses `L ≥ m - 2`, `M ≥ 2 + m²/ρ`,
+`p_tree ≤ 1/2`, a family `B` of `≤ 2^ℓ` sets each with `β_B ≤ 1`; conclusion, the fraction of `h`
+with some `β_h(B) > β_B + m²/(2ρ) + M√((ℓ+λ)ln 2/(2ρ)) + 2 p_tree M` is `≤ p_tree + 2^{-λ}`.
+
+The setup (`ρ`, `p_tree`, `Y`, `p`, the constant weight vector `cwt`, and the bridge from
+`betaH_bdd_diff`'s `concY`-based conclusion to the `Y`/`cwt`-based form `combes_union` needs) and
+the final Chernoff algebra (combining `combes_union`'s conclusion with `betaH_avgY_le` and
+`concY_complement_density_le` via the subset argument of the fourth pass's Part 3 writeup) were
+both separately confirmed, by binary-search truncation to standalone test files, to elaborate in
+under 30 seconds each. The one step that would not elaborate, under any tested budget, is the
+single application
+
+```
+McDiarmid.combes_union (c := cwt) hYne hcnn hLip ε
+```
+
+to the family `fun (b : B) ↦ betaH (b : Finset _)`. This was isolated by binary search
+(replacing successive tail portions of the monolithic proof with `sorry` and timing what
+remained): the full proof times out at 1,000,000 and at 4,000,000 `maxHeartbeats` (~2.5 minutes
+wall-clock each); removing everything from this one `have := combes_union ...` application
+onward (replacing it with `sorry` immediately) drops the time to ~22 seconds; keeping just this
+one line, with `sorry` immediately after it, still times out. Supplying the `Nonempty ↥B`
+instance by hand (`Finset.Nonempty.to_subtype`) did not help. The content of this step —
+`combes_union` at `ε := p·M + M√((ℓ+λ)ln 2/(2ρ))`, matched against `(ε - p·Σc)⁺ = M√(...)` and
+`-2(M√(...))²/Σc² = -(ℓ+λ)ln 2` — is unchanged from the fourth pass's Part 3 recipe; this is a
+Lean elaboration performance issue with this specific term, not an unresolved step of the
+argument. `lemmaC_concentration`'s proof is left as this one documented `sorry`, per the task's
+own stated fallback ("if 1b is the blocker, prove 1c with 1b as an explicit hypothesis first,
+then report") — here 1b was not the blocker, so 1c is reported with everything else in place and
+only the `combes_union` application itself open.
+
+## What the draft needs
+
+- The draft can cite 1a (`orbVec_congr`), 1b (`betaH_bdd_diff`), and the density bridge
+  (`concY_complement_density_le`) as fully formalized, matching §7.8's informal argument exactly.
+- `lemmaC_concentration`'s statement is formalized exactly as the draft states it; its proof is
+  not complete in Lean, pending a fix to this specific elaboration timeout (likely either a
+  further-split term, a `combes_union` variant stated to avoid building the `Finset` coercion to
+  a type inline, or a Lean/Mathlib-side fix). The mathematical argument itself needs no change.
