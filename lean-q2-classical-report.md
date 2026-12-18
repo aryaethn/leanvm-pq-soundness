@@ -461,3 +461,100 @@ only the `combes_union` application itself open.
   not complete in Lean, pending a fix to this specific elaboration timeout (likely either a
   further-split term, a `combes_union` variant stated to avoid building the `Finset` coercion to
   a type inline, or a Lean/Mathlib-side fix). The mathematical argument itself needs no change.
+
+
+# Sixth pass: removing the one sorry in lemmaC_concentration
+
+Branch `q2-model2-classical` of `aryaethn/VCV-io`, head `0879a5c7` (draft PR #1547, still a
+draft — this is the last `sorry` on the branch; the classical half of Theorem Q2-II is now
+complete in Lean).
+
+## Result
+
+- **`lemmaC_concentration`: done, no `sorry`.** The one remaining gap from the fifth pass is
+  closed.
+- **Axioms.** `#print axioms lemmaC_concentration` gives `[propext, Classical.choice,
+  Quot.sound]` only. Every declaration in `DuplexSplitConcentration.lean` (11 theorems/lemmas,
+  plus `betaH`, `concY`, `pTreeBound`) and the one new lemma added to `CombesExtension.lean`
+  (`combes_union_fun`, 13 theorems/lemmas total in that file now) use the same three standard
+  axioms; no `sorryAx` anywhere on the branch.
+- **Builds.** `lake build VCVio` passes (10,209 jobs; the only remaining `sorry`s in the whole
+  library are the two pre-existing ones in `PermMultiExtractable.lean`/
+  `SharedMultiExtractable.lean` from #1509, unrelated to this work); the repo's docstring,
+  comment-fence, doc-name, expose-boundary and import checks pass.
+
+## 1a: the diagnosis
+
+At `set_option maxHeartbeats 400000 in set_option trace.profiler true in`, run on the failing
+`have hcombes := McDiarmid.combes_union (c := cwt) hcwtnn hYne hLip (ε := ...) (...)` line alone
+(reproduced in a standalone test file with the same setup as `lemmaC_concentration`, down to
+`hbetaH_bdd` and `hLip`): the application did **not** time out once one specific thing was
+fixed. The original code built the family as `set F : ↥BFam → (Cap → Rate × Cap) → ℝ := fun b ↦
+betaH (b : Finset _)`. Supplying `(b : Finset _)` instead of pinning the exponent explicitly left
+a metavariable (`?m.550 b`, in the elaborator's own error text) for `n` unresolved at the point
+`F` was defined; `combes_union`'s own application then had to carry and eventually resolve this
+metavariable through a much larger surrounding context (the Chernoff algebra, the `rw`s on
+`hcwtsum`/`hcwtsq`), which is almost certainly what the earlier binary search located as "the
+`combes_union` application itself" — the symptom (the time sink) and the cause (an unresolved
+exponent metavariable introduced one line earlier, at `F`'s own definition, not inside
+`combes_union`) were two different `have`s. Writing the coercion as `(b.1 : Finset (Fin (n + 1) →
+Rate × Cap))` instead, pinning `n` immediately, made the profiler trace show `combes_union`'s own
+`[Elab.step]` entry taking well under a second; the isolated test file (down through `have
+hcombes := ...; trivial`) compiled end to end in under 2 seconds at `maxHeartbeats 400000`,
+against the original's `>4,000,000`-heartbeat, ~2.5-minute timeout. (The diagnosis did not single
+out instance synthesis or `unfold betaH` as the cost: with the exponent pinned, no step shows a
+large `[Meta.synthInstance]` or `whnf` entry at all.)
+
+## 1b: the fix — `combes_union_fun`
+
+Even with the diagnosis above, the task's primary fix (never let `betaH` meet the `↥BFam`
+subtype coercion `combes_union` itself uses) was followed, since it is the more robust route and
+was requested regardless of what 1a found. `CombesExtension.lean` gains
+
+```
+theorem combes_union_fun {κ : Type} (B : Finset κ) (hB : B.Nonempty) {c : ι → ℝ}
+    (hcnn : ∀ i, 0 ≤ c i) {Y : Finset (Π i, α i)} (hY : Y.Nonempty) (F : κ → (Π i, α i) → ℝ)
+    (hLip : ∀ b ∈ B, ∀ x ∈ Y, ∀ y ∈ Y, |F b x - F b y| ≤ wdist (fun i ↦ c i) x y) {ε : ℝ}
+    (hε : 0 ≤ ε) : <combes_union's conclusion, the union over `b ∈ B` instead of `b : ↥B`>
+```
+
+indexed by a plain `Finset κ` and a non-dependent `F : κ → ... → ℝ`, instead of
+`combes_union`'s `{B : Type} [Fintype B] [Nonempty B] {F : B → ... → ℝ}`. Proved by instantiating
+`combes_union` once, abstractly, at the subtype `↥B` with `F' := fun b : ↥B ↦ F b.1` — so the
+expensive instantiation (subtype coercion, `Nonempty ↥B` via `Finset.Nonempty.to_subtype`,
+`Fintype.card_coe : Fintype.card ↥B = B.card`) happens exactly once, generically, with no
+complicated `F` in view — then translating the conclusion's bounded existential
+(`Subtype.exists`, `exists_prop`) from `∃ b : ↥B, P b.1` back to `∃ b ∈ B, P b`.
+
+`lemmaC_concentration`'s proof now calls `McDiarmid.combes_union_fun BFam hBne hcwtnn hYne betaH
+hLip hεnn` directly — `betaH` is passed as the plain function it already is, never coerced
+through a subtype — then follows exactly the Chernoff recipe of the module's docstring: `rw [←
+hpdef, hcwtsum, hcwtsq] at hcombes` folds the conclusion's sums into `p`, `M`, `M²/ρ`; `ε - p·M =
+M√((ℓ+λ) log 2/(2ρ))` is nonnegative, so the `max (·) 0` drops; the exponent simplifies to
+`-(ℓ+λ) log 2` (`field_simp` after `Real.sq_sqrt`), and `Real.exp` of that is `2^(-ℓ)·2^(-λ)`
+(`Real.rpow_add`/`Real.rpow_def_of_pos`); `|BFam| ≤ 2^ℓ` (`hBcard`, via `Real.rpow_natCast`)
+caps the whole exponential term at `2^(-λ)`. A subset argument (`hsub`, closed by `nlinarith` from
+`havgY_le` and `hple : p ≤ p_tree`) shows the target bad event is contained in `combes_union_fun`'s
+own bad event, so `Finset.card_le_card` (found automatically by `gcongr`'s discharger from `hsub`
+in context) finishes the count comparison. The whole proof, end to end, builds in about 20
+seconds — no elaboration-performance issue remains.
+
+## 1d: the hypothesis-consistency check
+
+Rereading the actual Lean statements (not the fifth pass's prose): `betaH_bdd_diff {n L M : ℕ}
+(hL : n - 1 ≤ L) ...` and `lemmaC_concentration {n L M ell lam : ℕ} (hL : n - 1 ≤ L) ...` already
+use the **same** hypothesis, `n - 1 ≤ L`, with the same `n` (both have `B : Finset (Fin (n + 1) →
+...)`, so the orbit-vector length is `n + 1`). There was no mismatch in the code. The fifth-pass
+report's prose describing `betaH_bdd_diff` as needing "`L ≥ m - 1`" was a wording slip: with the
+draft's `m` being the orbit-vector length and the Lean code's `n = m - 1` throughout this file,
+`n - 1 ≤ L` is `L ≥ m - 2`, matching `lemmaC_concentration` exactly — it should have read "`L ≥ m
+- 2`" there too. `lemmaC_mean (n(n-1)/(2ρ))` and `density_avg_le (n(n-1)/(2ρ))` use this same `n`
+convention and agree with each other exactly (both give `(m-1)(m-2)/(2ρ)` in the draft's `m`); no
+Lean statement needed to change.
+
+## What the draft needs
+
+The classical half of Theorem Q2-II — Lemmas A, B, C (mean and concentration), D, and the bridge
+to the replay — is now formalized in Lean with no `sorry`, standard axioms only. The draft can
+cite every lemma and theorem name in this report and the fifth pass's as matching a completed,
+checked Lean proof.
