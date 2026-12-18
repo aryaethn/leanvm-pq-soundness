@@ -479,8 +479,9 @@ complete in Lean).
   (`combes_union_fun`, 13 theorems/lemmas total in that file now) use the same three standard
   axioms; no `sorryAx` anywhere on the branch.
 - **Builds.** `lake build VCVio` passes (10,209 jobs; the only remaining `sorry`s in the whole
-  library are the two pre-existing ones in `PermMultiExtractable.lean`/
-  `SharedMultiExtractable.lean` from #1509, unrelated to this work); the repo's docstring,
+  library are six lines in four pre-existing files from #1509 — `Commutator.lean` (1),
+  `DuplexStateRestoration.lean` (2), `PermMultiExtractable.lean` (2), and
+  `SharedMultiExtractable.lean` (1) — unrelated to this work); the repo's docstring,
   comment-fence, doc-name, expose-boundary and import checks pass.
 
 ## 1a: the diagnosis
