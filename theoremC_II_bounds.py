@@ -92,6 +92,7 @@ def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "theoremA_bounds_v0.10.py")
     tb = load_base(path)
     ks, q2, le = tb.LEANVM_MAIN, tb.Q2II_MAIN, -128
+    le_eps = le
     fmt, solve = tb.fmt, tb.solve
 
     print("=" * 78)
@@ -142,6 +143,17 @@ def main():
         print(f"\n4. Terms at t = 2^{lt:.0f}, d = 3, b = 32 (N = {N}), C = 80: total = 2^{tot:8.4f}")
         for n, v in sorted(terms.items(), key=lambda kv: -kv[1]):
             print(f"     {n:48s} 2^{v:10.2f}")
+
+    # 5. ell (log2 of the number of (round, context, move) tuples) is counted over all
+    #    statements, so it already covers every node; per node it would be ell + log2 N.
+    #    Robustness check (review m3): log_ell = log2(ell).
+    print(f"\n5. ell robustness at d = 3, b = 32 (N = {N}), C = 80:")
+    for label, log_ell in (("ell = 2^40 (as for one proof)", 40.0),
+                           ("ell = 2^40 + log2 N (counted per node)", log2(2.0 ** 40 + log2(N))),
+                           ("ell = 2^60", 60.0), ("ell = 2^80", 80.0)):
+        fe = lambda x, le=log_ell: theorem_C_II(tb, x, N=N, C=80.0, q2=q2, ks=ks, log_eps=le_eps,
+                                                log_ell=le)[0]
+        print(f"     {label:40s}: bound <= 1 at t <= {fmt(solve(fe, 0.0))}")
 
 
 if __name__ == "__main__":
