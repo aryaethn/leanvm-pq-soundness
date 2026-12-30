@@ -14,12 +14,14 @@ which is k after Lemma C1):
                                + (q+1) N V_T / 2^r_min
                                + N (2 kappa_offline + kappa_extract) ]
                    + (1 + 1/delta) N^2 q_V^2 kappa_com,
-  q = t + N V_T,     I_H = (k_c + 1 + 2 V_T) q / 2^sigma.
+  q = t + N V_T,     I_H = V_T (k_c + 3) q / 2^sigma.
 
 The proof is a union over the V_T round oracles T_1..T_{V_T} (Model I's T split by the
 round its input encodes, O2), each with the other rounds' oracles held fixed as in CDHZ's
-Lemma 6.7. That union leaves the leading term as it is (sum_i (t_i + N) <= t + N V_T) and
-pays Lemma 8.8''s 2q once per round, hence the 2 V_T in I_H.
+Lemma 6.7. That union leaves the leading term as it is (the masses satisfy
+sum_i (t_i + N) <= t + N V_T). The Merkle-flip term is paid once per round in full: in
+round i's game D_i can reach size q, so I_H^(i) <= ((k_c+1) q + 2q)/2^sigma
+(independent-review-8.3.md, M1), and the sum over rounds is V_T (k_c + 3) q / 2^sigma.
 
 With N = 1 this is a direct proof of Theorem A_I: Theorem 11.3's coefficient 4 becomes
 (1+delta), as in Theorem A_II. Section 6 of the output is a PROVISIONAL Everbit
@@ -62,7 +64,7 @@ def theorem_C_I(tb, log_t, *, N, C, ks, log_eps, k_c=6, v_t=None, log_delta=-40.
     ks_params = {key: v for key, v in ks.items() if key != "log_eps_star"}
     _, base = tb.theorem_A_KS(log_t, log_kappa_star=log_eps, k_c=k_c, C=C, **ks_params, **vc)
     pre = l_fs + log2(C) + log2(q + 1)
-    log_I_H = log2((k_c + 1 + 2 * rounds) * q) - sigma   # summed over the V_T rounds
+    log_I_H = log2(rounds * (k_c + 3) * q) - sigma   # V_T rounds, |D_i| <= q in each (review M1)
     terms = {}
     terms["FS lead   (1+d) C(q+1)(t+N V_T) kappa*"] = pre + log2(q) + log_eps
     terms["H flips   (1+d) C(q+1) t I_H, all rounds"] = pre + log_t + log_I_H
@@ -106,6 +108,13 @@ def main():
         print(f"     A_I, direct (this section):   {fmt(solve(fd, 0.0))} ({fmt(solve(fd, -1.0))})")
         print(f"     A_I, Thm. 11.3 (section 6.6): {fmt(solve(fa, 0.0))} ({fmt(solve(fa, -1.0))})")
         print(f"     A_II, direct (section 7.9):   {fmt(solve(f2, 0.0))} ({fmt(solve(f2, -1.0))})")
+        # The two direct bounds are different formulas that agree numerically, because both are
+        # dominated by the same (1+d) C (q+1)(t+V) kappa* term (review m4). Catch any later drift.
+        pts = [40.0, 50.0, 58.0, 60.0, solve(fd, 0.0)]
+        dmax = max(abs(fd(x) - f2(x)) for x in pts)
+        assert dmax < 1e-6, (C, dmax)
+        print(f"     max |A_I direct - A_II direct| at t = 2^40, 2^50, 2^58, 2^60 and the crossing:"
+              f" {dmax:.1e} bits (asserted < 1e-6)")
 
     # 2. Tables by depth.
     for C in (80.0, 24.0):
@@ -152,6 +161,8 @@ def main():
     ev = dict(sigma=512, k=700, q_v=2 ** 17, q_pi=1024, log_lmax=34, r_min=256)
     print("\n6. PROVISIONAL Everbit instance: kappa* = 2^-188, k = 700, q_V = 2^17, r = 256,"
           " V_T = k, k_c <= 256")
+    print("   Merkle offline/extract inputs left at the base defaults n_y = 1, n'_y = 0, q_y = 1,"
+          " q_D = 1 (leanVM's IV values; they move only terms below 2^-200)")
     print("   log2 t at which the bound reaches 1/2 (the paper's convention)")
     print("     sigma  N    C_I (new)   union x Thm 11.3 (paper's Prop. 7 form)")
     for s in (512, 320):
@@ -162,6 +173,13 @@ def main():
             fu = lambda x, N=N, evs=evs: log2(N) + theorem_A_I_KS(tb, x, C=80.0, ks=evs,
                                                                   log_eps=-188, k_c=256)
             print(f"     {s:4d} {N:4d}   {fmt(solve(fc, -1.0))}     {fmt(solve(fu, -1.0))}")
+    print("   Merkle-flip term at t = 2^90:")
+    for s in (512, 320):
+        for N in (1, 512):
+            _, terms = theorem_C_I(tb, 90.0, N=N, C=80.0, ks=dict(ev, sigma=s), log_eps=-188, k_c=256)
+            lead = [v for n, v in terms.items() if n.startswith("FS lead")][0]
+            flip = [v for n, v in terms.items() if n.startswith("H flips")][0]
+            print(f"     sigma = {s}, N = {N:3d}: Merkle flips 2^{flip:7.2f}, leading term 2^{lead:6.2f}")
 
 
 if __name__ == "__main__":
