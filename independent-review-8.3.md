@@ -257,3 +257,24 @@ Zhandry's Lemma 5 for $N$ pairs (the same step as §8.2, accepted by that review
 If M1 is not fixed by the one-line change above (for example if a reader insists $|D_i|$ must be bounded by the *prover's* $T_i$ mass), the fallback is
 the per-round bound with $|D_i| \le q$, which is what I propose. Nothing in Steps 1 to 3, the tree, or the leading term depends on it, and
 no printed crossing moves.
+
+## Fixes checked
+
+Checked on 2026-12-30 against commit `14bb1c5` (section sha256 `7d8df5cb…31023`, script sha256 `94c84bd4…5c514`). Line numbers are those
+of `theoremC_I_recursion_section8.3.md` (S) and `theoremC_I_bounds.py` (P).
+
+**Script run** (`python3 -I theoremC_I_bounds.py`, exit 0): the new assertion passes (maximum $|\text{A\_I direct} - \text{A\_II direct}| = 3.3\times10^{-9}$ bits
+at five points, both constants, asserted $< 10^{-6}$). Merkle-flip term at $t = 2^{58}$: $2^{-62.86}$ for one proof and for $d = 3$. At $t = 2^{90}$ for Everbit:
+$2^{-218.21}$ ($\sigma = 512$) and $2^{-26.21}$ ($\sigma = 320$), for $N = 1$ and $N = 512$. Every table and crossing is unchanged from the first run
+(60.84 / 61.71 at every depth, losses 0.001 and 0.020 bits at $d = 8, 9$, Everbit 90.34 and 89.34 / 86.84 / 85.84 / 84.84). No stale $(k_c+1+2V_T)$,
+"$\sum_i |D_i| \le q$", $2^{-65.03}$, "(nodes)" or "unreviewed" remains in S or P.
+
+- **M1: done.** S 46 to 48 (per-round $I_H^{(i)} \le (k_c+3)q/2^\sigma$ because $|D_i|$ can reach $q$), S 62 and S 74 ($I_H = V_T(k_c+3)q/2^\sigma$, the false sum removed), S 80 (union "multiplies $I_H$ by $V_T$"), S 6 (TL;DR), P 17 to 24 (docstring) and P 67 (`log_I_H`). Quoted figure updated at S 107 and S 108 ($2^{-62.86}$), and the $\sigma = 320$ caveat added at S 118.
+- **m1: done.** S 57 (Cor. 5.8's multiplier is the total step count $t + V_T$, CDHZ's own count) and S 58 (fixed $T_j$ commute because they act on the query registers only); the Status paragraph (S 134 to 136) now says Step 3 was checked, in place of "a reviewer should check first".
+- **m2: done.** (prefix) added to Setting at S 23, to the theorem's hypotheses at S 72 and S 10, used in Step 2 at S 55, and added to Everbit point 1 (S 120) and to the §3 change list (S 143).
+- **m3: done.** S 59: $t_i$ is the prover's total query mass on $T_i$, $\sum_i t_i \le t$, and the expectation over the fixed $T_{j \ne i}$ passes through by linearity, citing Lemma 6.6's proof.
+- **m4: done.** S 7 and S 91 now say "equal to two decimals, same leading term dominates", and P 111 to 117 asserts the pointwise agreement.
+- **m5: done.** S 66 to 68 (cites point (a) and m2 of the 8.2 review, and says m1 and m3 do not apply in Model I); S 30 (the $O(t^3/2^\sigma)$ digest-collision term, about $2^{-76}$ for leanVM, not carried by the theorem); (depth) used throughout (S 10, S 28, S 72, S 148). One small gap: S 30 does not say that Everbit's larger $\sigma$ makes the term smaller; harmless.
+- **Everbit list (item 7): done.** One program at every node (S 122, point 3), Merkle shape facts and no tree index (S 125, point 6), plain messages in the clear and no running digest (S 120, point 1), digest binding with its collision term (S 128, point 9), and $q_\Pi$, $\ell_{\max}$, $r_{\min}$ with the counts (point 4). The base defaults $n_y = 1$, $n'_y = 0$, $q_y = 1$, $q_D = 1$ are stated at S 115 and printed by the script at P 164. The list grew from seven to ten points.
+
+**Not fully addressed:** nothing. The only residue is the small one noted under m5.
