@@ -138,3 +138,24 @@ See m6 (and m7, m8). No sentence says $k_c = 6$, 12,767, fan-out 16, "OP4 open",
 | Critical | 0 | |
 | Major | 1 | M1 |
 | Minor | 8 | m1 to m8 |
+
+---
+
+## Fixes checked
+
+Checked 2026-12-31 against the committed draft (`f071142`, sha256 `b981d81e…f7e8`; line numbers are that file's). `python3 theoremA_bounds_v0.11.py`: exit 0, assertions pass; no number in the draft changed (the diff touches text only).
+
+- **M1: done.** Listed at 213 (with the review pointer), label added at the §8.3 heading (1357), the two §9 rows (1506, 1513) and the TL;DR review bullet (23). The restriction itself now says "group-start prefixes" (1392).
+- **m1: done.** 1379: "a property of $\hat x_i$, the bytecode and the public-input digest", with the IV-class flip charge pointing to §6.5 (j).
+- **m2: done.** 374 (§3) now states what Lean proves (same announced sizes, same $L$, every event index $n$), that group starts are event boundaries, and that the link from group $j$ to its event index is [I] via `same_sizes_same_skeleton` (`:729`). 1379 and 1392 say "group-start".
+- **m3: done.** 1386 gives $2^{-50}$ ($\sigma = 320$) and $2^{-242}$ ($\sigma = 512$) at $t = 2^{90}$ and says the provisional instance must add it at $\sigma = 320$. The Everbit rows (1467 to 1474) are not recomputed with the term; the text says it does not move the crossing. I did not verify that claim.
+- **m4: done.** 213 to 218 list §8.3's proof edit, §8.1, the Everbit sentence, the pin labels in §6.4, §6.5, §7.8 and §11, and the §9 to §11 rewrites. The review line is at 218.
+- **m5: done.** 9 names the Everbit rows, the depth 8 and 9 losses and the fan-out 16 columns beyond depth 3 as coming from `theoremC_I_bounds.py` and `theoremC_II_bounds.py` run directly. (The line says "run directly" and does not give section numbers; fine.)
+- **m6: mostly done.**
+  - Done: 626 and 739 (§6.5 $k_c$, 7 at the pin); 1082 to 1084 (§7.8 now "At `bc52cb9742`", 33 vs 32, A_II at both pins); 1522 (leanXMSS comparison corrected); 5 ("in v0.10, `main` meant `bc52cb9742`"); 840 ("task L9", still open at the pin); 202 (the Lean section "headed L9 there, but not task L9"); 1565 ($k_c$ at both pins).
+  - Partly done: 1544 (§11 heading) only gained "v0.11 items first"; it still says "refreshed after the `ca09ce81` report". Harmless, since each item names its pin.
+  - Not changed, and not needed: 1507 ("L9 is formalization only") sits in the `ca09ce81` row.
+- **m7: done.** 177: "The commits that matter", with #1182 added and the 12,767 to 12,770 to 13,787 path.
+- **m8: done.** 185: "608 at `bc52cb9742` came from a different signature count, and the difference is not traced". That is an [I]-style statement; I did not check that the earlier run used a different count. The first part ("different signature count") contradicts my guess that the bus caused it; I cannot confirm either from `l17-report.md`, which says only that the same shapes now give a larger `stack_log`.
+
+**Not fully addressed:** the §11 heading (m6, cosmetic); the Everbit instance not recomputed with the collision term (m3, the text says so); m8's explanation of 608 versus 592 is an unverified claim.
