@@ -2,11 +2,11 @@
 
 *Working draft, 2026-12-31. v0.11 re-pins the draft to leanVM `main` at `982946bf6b` (2026-12-29, `PROTOCOL_VERSION` 20), from the code agent's `l17-report.md` (§1, "Pin (v0.11)"), and adds two sections on recursion: §8.2 (Theorem C_II, Model II) and §8.3 (Theorem C_I, Model I, with a direct Theorem A_I as its one-proof case). Both were reviewed by independent agents. No headline number moves at the new pin. v0.10's file stays in the repository unchanged, because the public posts link to it.*
 
-*v0.10 (2026-12-15) re-pinned the headline to leanVM `main` at `bc52cb9742`, from the code agent's `l15-report.md` (§1, "Pin"). The derivations in §3 to §8 are unchanged in form; where they quote numbers, those are for `ca09ce81` unless a line says "at main". v0.9 proves Q2 in Model II, one random function with forward quantum access (§7.8, Theorem Q2-II), adds the sharper commutator constant from VCVio as a provisional number (§6.7), and records the CDHZ authors' answers (§2.3). Amended the same day with the code agent's `l13-report.md` (seed against Keccak-256 layout): §2.1, §7.3, §7.8, §10 and §11. Third amendment (2026-12-15): the Lean check of Lemma D (hypothesis (shape) added to Theorem Q2-II) and leanVM's change of parameters on `main` (§1, "Pin"). v0.8 folds in the code agent's `l10-report.md` (tree shapes at `ca09ce81`): O4 step (j) is now verified, and $k_c = 6$. v0.7 closes task Rd6: CDHZ Sections 8.3, 9 and 11.4 re-derived step by step for one shared Merkle oracle (§6.5, O4). v0.6 adds the machine-checked O5 (`pq-bridge-report-2.md`: Lean L6, L7 and L8 on branch `scratch/pq-bridge`). v0.5 folded in the Lean bridge (`pq-bridge-report.md`, branch `scratch/pq-bridge`) and corrects the O5 mapping (§6.3). v0.4 added proofs of the bridging obligations O1 to O4 (§6.5), the transcription of CDHZ Thm. 11.3 (§6.6, task Rd1) and the recursion answer from CDHZ (§8, task Rd2), from the paper's text (CDHZ, version of March 2, 2026). Everything else is as in v0.3, which was v0.2 with every code fact confirmed at leanVM `ca09ce81`, using the code agent's `report.md` (cited below as "report", with its section names A1 to A7, B and D1 to D13). v0.2 itself merged and replaced:*
+*v0.10 (2026-12-15) re-pinned the headline to leanVM `main` at `bc52cb9742`, from the code agent's `l15-report.md` (§1, "Pin"). The derivations in §3 to §8 are unchanged in form; where they quote numbers, those are for `ca09ce81` unless a line says "at main" (in v0.10, `main` meant `bc52cb9742`). v0.9 proves Q2 in Model II, one random function with forward quantum access (§7.8, Theorem Q2-II), adds the sharper commutator constant from VCVio as a provisional number (§6.7), and records the CDHZ authors' answers (§2.3). Amended the same day with the code agent's `l13-report.md` (seed against Keccak-256 layout): §2.1, §7.3, §7.8, §10 and §11. Third amendment (2026-12-15): the Lean check of Lemma D (hypothesis (shape) added to Theorem Q2-II) and leanVM's change of parameters on `main` (§1, "Pin"). v0.8 folds in the code agent's `l10-report.md` (tree shapes at `ca09ce81`): O4 step (j) is now verified, and $k_c = 6$. v0.7 closes task Rd6: CDHZ Sections 8.3, 9 and 11.4 re-derived step by step for one shared Merkle oracle (§6.5, O4). v0.6 adds the machine-checked O5 (`pq-bridge-report-2.md`: Lean L6, L7 and L8 on branch `scratch/pq-bridge`). v0.5 folded in the Lean bridge (`pq-bridge-report.md`, branch `scratch/pq-bridge`) and corrects the O5 mapping (§6.3). v0.4 added proofs of the bridging obligations O1 to O4 (§6.5), the transcription of CDHZ Thm. 11.3 (§6.6, task Rd1) and the recursion answer from CDHZ (§8, task Rd2), from the paper's text (CDHZ, version of March 2, 2026). Everything else is as in v0.3, which was v0.2 with every code fact confirmed at leanVM `ca09ce81`, using the code agent's `report.md` (cited below as "report", with its section names A1 to A7, B and D1 to D13). v0.2 itself merged and replaced:*
 - *v0.1 (2026-11-11, leanVM commit `64f80302`, Lean pin `40f877dc`);*
 - *the v0 skeleton (2026-12-08, commit `ca09ce81`).*
 
-*Numbers: v0.11's figures come from `theoremA_bounds_v0.11.py`, which holds no formulas of its own. It imports, unedited, `theoremA_bounds_v0.10.py` (Theorem A_I through Thm. 11.3, Theorem Q2-II, Theorem A_II, the Grover ceiling), `theoremC_II_bounds.py` (§8.2), `theoremC_I_bounds.py` (§8.3) and `params_v04.py` (the parameters at `982946bf6b`, from `l17-report.md`). It prints every figure at `bc52cb9742` and at `982946bf6b`, and asserts that the `bc52cb9742` rows reproduce v0.10. Older sections cite `theoremA_bounds_v0.10.py` by section number, for the pin they name. Exact parameters: `params_v02.py` (`ca09ce81`), `params_v03.py` (`bc52cb9742`), `params_v04.py` (`982946bf6b`). The toy checks in `collapse_toy_check.py` are unchanged from v0.1.*
+*Numbers: v0.11's figures come from `theoremA_bounds_v0.11.py`, which holds no formulas of its own. It imports, unedited, `theoremA_bounds_v0.10.py` (Theorem A_I through Thm. 11.3, Theorem Q2-II, Theorem A_II, the Grover ceiling), `theoremC_II_bounds.py` (§8.2), `theoremC_I_bounds.py` (§8.3) and `params_v04.py` (the parameters at `982946bf6b`, from `l17-report.md`). It prints the figures at `bc52cb9742` and at `982946bf6b`, and asserts that the `bc52cb9742` rows reproduce v0.10. The Everbit rows (§8.3), the losses at depths 8 and 9, and the fan-out 16 columns beyond depth 3 come from `theoremC_I_bounds.py` and `theoremC_II_bounds.py` run directly. Older sections cite `theoremA_bounds_v0.10.py` by section number, for the pin they name. Exact parameters: `params_v02.py` (`ca09ce81`), `params_v03.py` (`bc52cb9742`), `params_v04.py` (`982946bf6b`). The toy checks in `collapse_toy_check.py` are unchanged from v0.1.*
 
 ---
 
@@ -20,7 +20,7 @@
   - Running the hybrids once for the whole aggregation tree keeps a single Fiat-Shamir term. With 32 children per node (`MAX_RECURSIONS = 32`), Theorem C_II (Model II) and Theorem C_I (Model I) stay at **60.84 bits at every depth up to 8**.
   - The union bound of §8.1 (Theorem C) gives 57.32, 54.82 and 52.32 bits at depths 1, 2 and 3.
   - Hypotheses, as for Theorem C: H_rel (the AROM gap) and (depth), a bound on the number of nodes. leanVM's node statement has no depth counter, and its own `formal/LIMITATIONS.md` lists "Recursion composes" as an assumption [V: L17].
-  - Reviews: §8.2, no Critical or Major finding (2026-12-19); §8.3, no Critical and one Major, fixed with no number moving (2026-12-30).
+  - Reviews: §8.2, no Critical or Major finding (2026-12-19); §8.3, no Critical and one Major, fixed with no number moving (2026-12-30). The v0.11 merge then restricted §8.3's escape relation to prefixes of histories on which the verifier returns (Lean proves (prefix) only there); the review of the merge checked that step (2026-12-31).
 - **New in v0.11 (2): a direct Theorem A_I** (§8.3, one proof). Thm. 11.3's coefficient 4 becomes $(1+2^{-40})$, which gives 60.84 bits in Model I. The proof holds the other rounds' oracles fixed, as CDHZ's Lemma 6.7 does, and needs one more fact about the encoding, (prefix) (§3). Lean proves (prefix) for leanVM on the histories the proof uses [V: `group_stream_prefix`, branch `pq-bridge-v11`].
 - **New in v0.11 (3): re-pinned to `982946bf6b`** (task L17, `l17-report.md`; §1, §6.8).
   - **What changed:** a $2^{32}$-word stack (#1280), so up to 7 Merkle trees (8 with the IV) and Lean's $q_V \le 13{,}787$; the bus replaced the table constraints (#1237, #1239), with every front group still at most $2^{-128}$; static $m_{\max} = 33$; the guest is written in Lean (#756); the node budget is 800,000, checked by the prover only; `/formal` was reorganized (#1006).
@@ -174,7 +174,7 @@
   - Not redone: the paper-level restatement of O1 to O5 against main's group list (task L16), and the WHIR numerators, which `params_v03.py` takes as Lean's bound $2^{-128}$ (task Py4).
   - The README's "64-bit QROM" is 4.2 bits above the proved figure and 0.35 bits above the Grover ceiling; it is half the ROM figure, a heuristic rather than a proved bound [I]. leanVM's own `formal/LIMITATIONS.md` says "Classical adversaries only, no quantum security" [V].
 
-**Pin (v0.11, task L17, `l17-report.md`).** v0.11 analyses leanVM at `982946bf6b` (2026-12-29, "leanPCS at 67e63be", #1286; `PROTOCOL_VERSION = 20`), 55 commits after `bc52cb9742` [V: L17 §0]. The commits that can move a parameter are #1237 and #1239 (the bus), #1280 (the $2^{32}$ stack), #756 (the guest in Lean) and #1223 (fan-out 32).
+**Pin (v0.11, task L17, `l17-report.md`).** v0.11 analyses leanVM at `982946bf6b` (2026-12-29, "leanPCS at 67e63be", #1286; `PROTOCOL_VERSION = 20`), 55 commits after `bc52cb9742` [V: L17 §0]. The commits that matter are #1237 and #1239 (the bus), #1280 (the $2^{32}$ stack), #1182 (Lean's query bound, 12,767 to 12,770 on the way to 13,787), #756 (the guest in Lean) and #1223 (fan-out 32).
 
 | | `bc52cb9742` (v0.10) | `982946bf6b` (v0.11) |
 |---|---|---|
@@ -182,7 +182,7 @@
 | Per-group target after grind | $2^{-128}$ (`anyCert_bound`) | same (`Sound/Statements.lean:532`) |
 | Grinds | 17 bits before each WHIR query message | same, one per tree (4 or 5 measured) |
 | Largest stack (`MAX_STACKED_LOG`) | $2^{30}$ words | $2^{32}$ (#1280) |
-| $k$ (groups) | $\le 800$ | $\le 850$ [I: 592 measured at stack_log 27, about +27 per step] |
+| $k$ (groups) | $\le 800$ | $\le 850$ [I: 592 measured at stack_log 27, about +27 per step; 608 at `bc52cb9742` came from a different signature count, and the difference is not traced] |
 | Lean's $q_V$ | 12,767 | 13,787 (`leanVmQueryBound_eq`, `Verifier/Cost.lean:956-959`) |
 | $k_c$ (Merkle trees) | 6, 7 with the IV | 7, 8 with the IV |
 | $m_{\max}$ / $L$ (static) | 34 / 33 | 33 / 32 |
@@ -199,7 +199,7 @@
   - **Numbers:** every crossing is unchanged to four decimals [V: script v0.11, and the agent's `repin_v11_check.py`]. The new counts enter only terms below $2^{-56}$ at $t = 2^{60}$.
   - **Measured counts** (L17 §2): six runs from 16 to 2,048 signatures, stack_log 21 to 27, $k$ from 430 to 592. 4,096 signatures could not be run on the agent's machine (memory), so $k$ at stack_log 32 is extrapolated [I].
   - **Recursion facts** [V: L17 §1]: `MAX_RECURSIONS = 32`; the node budget (800,000) is checked by the prover only; `NodeStatement` is $\langle$claims, deferredClaim$\rangle$, with no depth counter. The child-batching sub-transcript has groups of one call, with Lean bound $(Q+2^9)\,2^{-186} + (Q+2^9)^2\,2^{-255}$ (`batch_sound_aux`); it belongs to the aggregation-soundness hypothesis of §8.2 and §8.3.
-  - **Lean** [V: L17 §3, §5]: `PQBridge` rebased as `pq-bridge-v11` (head `491356cc15`) with one mechanical fix; 281 theorem constants, no `sorry`, standard axioms only. A new section L9 proves (prefix) for returning histories (`group_stream_prefix`).
+  - **Lean** [V: L17 §3, §5]: `PQBridge` rebased as `pq-bridge-v11` (head `491356cc15`) with one mechanical fix; 281 theorem constants, no `sorry`, standard axioms only. A new section of `PQBridge.lean` (headed "L9" there, but not task L9 of §11) proves (prefix) for returning histories (`group_stream_prefix`).
   - **Paths:** Lean files moved from `formal/lean_vm/...` to `formal/Proofs/lean_vm/...` (#1006). Sections that cite older pins keep the old paths.
   - **A slip in `l15-report.md`:** its §6 gives the transfer term at $Q = 2^{60}$ as $2^{-368}$; it is $2^{-388}$ at both pins. This draft never quoted it.
 
@@ -210,7 +210,12 @@
 - **§6.8:** O1 to O5 re-checked at `982946bf6b`.
 - **§7.9:** numbers at `982946bf6b`; the last bullet now points to §8.3.
 - **§8:** v0.10's §8 becomes §8.1 (Theorem C at fan-out 32); new §8.2 (Theorem C_II) and §8.3 (Theorem C_I and the direct Theorem A_I), with their reviews `independent-review-8.2.md` and `independent-review-8.3.md`.
-- **§9 to §11:** table rows, OP4 done on paper, tasks L17 (done), L12 (statement level), L18 and L19 (new, optional).
+- **§8.3, inside the proof:** the escape relation is restricted to group-start prefixes of histories on which the verifier returns, with the matching sentence in Step 2 and rewritten (prefix) and status bullets, because Lean proves (prefix) for returning histories only. Added after the 2026-12-30 review; checked in `independent-review-v0.11.md` §2 (M1).
+- **§8.1:** new bullets on `LIMITATIONS.md`'s "Recursion composes", the missing depth counter at the pin, and the in-circuit verifier (L12 at the statement level).
+- **§8.3, setting:** the digest-collision term at Everbit's crossing.
+- **§6.4, §6.5, §7.8, §11:** pin labels on statements that hold for older pins only.
+- **§9 to §11:** table rows; the "what a leanVM issue could say" bullets and the Context line rewritten; OP4 done on paper and the (prefix) item; tasks L17 (done), L12 (statement level), L18 and L19 (new, optional).
+- **Review of the merge** (`independent-review-v0.11.md`, 2026-12-31): no Critical; M1 and m1 to m8 folded in. No number moved, and every number reproduced.
 - **Scripts:** `theoremA_bounds_v0.11.py` (driver) and `params_v04.py`; `theoremA_bounds_v0.10.py` is unchanged.
 
 **v0.10 changes:**
@@ -366,7 +371,7 @@ A 0-bit grind sends and permutes nothing. In a multi-call group, the grind is al
 - The verifier rejects unless every $\tau_i = 0^{b_i}$, then runs the IOP verifier on the $\rho_i$, checking openings with $H$.
 - $\mathsf{enc}$ must be injective and must determine $i$.
 - **(prefix)** (new in v0.11, used only by §8.3): for $j < i$, group $j$'s input is a function of group $i$'s, for every group-$i$ input that is a prefix of a history on which the verifier returns.
-  - For leanVM this is proved in Lean [V: `group_stream_prefix`, `PQBridge.lean:1761`, branch `pq-bridge-v11`; L17 §5]. Group $j$'s stream is the first $L$ scalars of group $i$'s, with $L$ a function of the announced sizes and $j$ (`same_sizes_same_skeleton` fixes each event's contribution).
+  - For leanVM this is proved in Lean [V: `group_stream_prefix`, `PQBridge.lean:1761`, branch `pq-bridge-v11`; L17 §5]. Lean proves that two returning histories with the same announced sizes (their first events, each a one-scalar read) absorb the same number $L$ of scalars in their first $n$ events, for every event index $n$. Group inputs sit at group starts, which are event boundaries, and the event index of group $j$'s start is fixed by the skeleton (`same_sizes_same_skeleton`, `:729`) [I: this link is not one Lean statement]. So group $j$'s input is the first $L_j$ scalars of group $i$'s, with $L_j$ a function of the announced sizes and $j$.
   - H3 (`group_start_along`) alone does not give it; it gives Lemma C1's premise.
   - For histories that need not return it is a stated Lean target, `PrefixPartialTarget` (`:1776`), which §8.3 does not need. Lean's `histStream` is identified with $\mathsf{enc}$ through `stream_from_blocks` (`:559`), not by one theorem [I].
 
@@ -618,7 +623,7 @@ No separate argument is needed. ∎ (Remark 11.5 of CDHZ: with $n_y = 0$ the $\k
 - **Extractor.** $\mathsf{MultiExtract}'(\mathsf{tic}, D)$ runs $\mathsf{MTExtract}_{d_i}(\mathsf{rt}_i, D)$ for every Merkle position $i$, on the one database $D$ of $H_{MT}$. It copies the plain part of each position (O1's $\mathsf{Id}$), and it extracts the IV from $D_{IV}$. The depth $d_i$ is read from earlier positions: the announced sizes (plain) and the bytecode length (from the IV's extraction) (step (j) below).
 - **Admissibility.** Def. 7.1(1) is dropped. Def. 7.1(2) (prefix consistency) still holds, since position $i$'s output depends only on $\mathsf{rt}_i$, the databases and positions before $i$.
 - **The parameter $k_c$.** It is the largest number of Merkle roots in one tuple:
-  - $k_c = 6$: one tree per WHIR level, 3 to 6 per proof, 6 at `stack_log` 28 to 30 [V: L10 §1(d), computed on a transcription of `derive_config`, not by running the Rust];
+  - $k_c = 6$ at `ca09ce81` and `bc52cb9742`, 7 at `982946bf6b` (stack up to $2^{32}$; L17 §1): one tree per WHIR level, 3 to 6 per proof at the older pins, 6 at `stack_log` 28 to 30 [V: L10 §1(d), computed on a transcription of `derive_config`, not by running the Rust];
   - $k_c \le k = 546$ always, since each round has at most one root.
 
 **Lemma O4 (revised in v0.7).** Under Def. 7.3', Merkle trees on the shared oracle $H_{MT}$ are post-quantum multi-extractable with these errors:
@@ -731,7 +736,7 @@ $$\Pr_y\big[\exists\,\mathsf{tic}_i \text{ whose extraction changes}\big] \le \P
 **(j) Tree shapes are fixed before each root [V: L10 report; proof here].**
 - CDHZ fix each scheme's length $\ell_i$. leanVM's tree shapes depend on the proof's shape: 15 values of `stack_log` times 4 rates, so 60 shapes [V: L10 §1(d)].
 - **What L10 verified at `ca09ce81`:**
-  - **One tree per WHIR level.** An execution proof has one tree per WHIR level: 3 to 6 trees, so $k_c = 6$ (L10 §0, §1(d)).
+  - **One tree per WHIR level.** An execution proof has one tree per WHIR level: 3 to 6 trees at `ca09ce81`, so $k_c = 6$ there (L10 §0, §1(d)); 7 at `982946bf6b` (L17 §1).
   - **No Keccak-batch tree.** There is no separate Keccak-batch tree in an execution proof. The Keccak states sit in the stacked level-0 commitment.
     - The "Keccak batch root" of report A6 belongs to `verify_keccak_batch`, a separate proof type called only from tests and benches.
     - Its shape comes from function arguments that are written into the public input.
@@ -832,7 +837,7 @@ $$\kappa_{KS}(t) \le 320(t+k+1)(t+k)\kappa^* + \frac{4(t+k+1)k}{2^{r_{\min}}} + 
 
 **Not machine-checked** [I]:
 - (shape) at `main` rests on a static check of every read's count;
-- the link from `Compile.run` to the sponge model (L9) is still open, as at `ca09ce81`.
+- the link from `Compile.run` to the sponge model (task L9) is still open, as at `ca09ce81`, and still at `982946bf6b`.
 
 ---
 
@@ -1074,9 +1079,9 @@ Results:
   - everything else $2^{-576}$ or smaller.
 - On its own, Theorem Q2-II stays $\le 1/2$ up to $t = 2^{58.84}$ ($C = 80$), or $2^{59.71}$ ($C = 24$, provisional). That matches Model I's $\kappa^{sr}$: replacing a prefix oracle per history by one duplex over one function costs nothing visible.
 - **Theorem A_II** (v0.9 computed it as CDHZ Thm. 11.3 with Q2-II's knowledge form for $\kappa^{sr}$; that route is superseded by §7.9's direct proof): 58.34 bits at $C = 80$ and 59.21 at $C = 24$ by the v0.9 route. The direct proof gives 59.34 and 60.21 (§7.9).
-- **At main** [V: script v0.10, Section 5c; parameters `Q2II_MAIN`: $\varepsilon^* = 2^{-128}$, $m_{\max} = 34$, $V_g < 2^{11}$, $L = 2^{13}$, $M = 2^{40}$]: Theorem Q2-II is $\le 1$ up to $2^{60.84}$ ($2^{61.71}$ with $C = 24$), and its lower-order terms are $2^{-114.4}$ at $t = 2^{58}$.
-  - The true longest zero-rate run at main is 33 ($m_{\max} - 1$), since every absorbing call carries a tagged scalar. But Lemma D's hypothesis $m_i - 1 + \texttt{absorbMax} \le L$ needs a bound on all blocks per group, so the script takes $L = 2^{13}$, above the transcript's call count. With $M = 2^{24}$ and $L = 33$ the bound would break for $L$ above about 150 (review m7).
-  - Theorem A_II at main is in §7.9.
+- **At `bc52cb9742`** [V: script v0.10, Section 5c; parameters `Q2II_MAIN`: $\varepsilon^* = 2^{-128}$, $m_{\max} = 34$, $V_g < 2^{11}$, $L = 2^{13}$, $M = 2^{40}$]: Theorem Q2-II is $\le 1$ up to $2^{60.84}$ ($2^{61.71}$ with $C = 24$), and its lower-order terms are $2^{-114.4}$ at $t = 2^{58}$.
+  - The true longest zero-rate run at `bc52cb9742` is 33 ($m_{\max} - 1$; 32 at `982946bf6b`), since every absorbing call carries a tagged scalar. But Lemma D's hypothesis $m_i - 1 + \texttt{absorbMax} \le L$ needs a bound on all blocks per group, so the script takes $L = 2^{13}$, above the transcript's call count. With $M = 2^{24}$ and $L = 33$ the bound would break for $L$ above about 150 (review m7).
+  - Theorem A_II at both `main` pins is in §7.9. At `982946bf6b` ($m_{\max} = 33$) Theorem Q2-II is unchanged [V: script v0.11].
 
 **What this does not give.**
 - **The permutation case (Q2-P, open).** In a permutation, the zero-rate inputs' outputs are not independent of the others' (all outputs are distinct), and inverse queries reach both halves. So the split behind Lemma A fails.
@@ -1349,7 +1354,7 @@ with $q = t + NV_g$ and $I_H = ((k_c+1)\,q + 2t)/2^\sigma$. With $N = 1$ this is
 - **Model I.** That is §8.3 (Theorem C_I), new in v0.11.
 - **The permutation model** (Q-transfer, or Q1 with Q2-P) and **the AROM gap** (H_rel). Both stay open, as they are for Theorem C.
 
-### 8.3 Theorem C_I: recursion in Model I with one Fiat-Shamir term, and a direct Theorem A_I [proved here on paper, new in v0.11; reviewed 2026-12-30, fixes folded in]
+### 8.3 Theorem C_I: recursion in Model I with one Fiat-Shamir term, and a direct Theorem A_I [proved here on paper, new in v0.11; reviewed 2026-12-30, fixes folded in; the returning-prefix restriction, added in the v0.11 merge, checked on 2026-12-31 in `independent-review-v0.11.md` §2]
 
 *Numbers: `theoremC_I_bounds.py`, which reuses `theoremA_bounds_v0.10.py`, at `bc52cb9742`. Script v0.11 shows every crossing is unchanged at `982946bf6b` (§1). The fix check is appended to the review file (commit `f4092fd`). Review: `independent-review-8.3.md` (commit `f6023b8`): no Critical, one Major (M1) and five Minor findings, all folded in below. No crossing moved.*
 
@@ -1371,20 +1376,20 @@ with $q = t + NV_g$ and $I_H = ((k_c+1)\,q + 2t)/2^\sigma$. With $N = 1$ this is
 - **Model I** (§3) has two independent random oracles.
   - $T$, the transcript oracle on encoded histories, one call per group (Lemma C1). $\mathsf{enc}$ is injective and determines the round (§3; O2's layout facts H1 to H3 for leanVM). So $T$ splits into independent round oracles $T_1, \dots, T_{V_T}$, as in CDHZ Def. 6.1's $\mathsf{rnd}(i, \cdot)$ (O2). $T_i$'s outputs carry at least $r_{\min}$ bits of challenge.
   - $H$, one shared compressed oracle for every Merkle tree and the IV (database $D_{VC}$; O3, O4).
-- **(prefix)** For $j < i$, group $j$'s input $\hat x_j$ is a function of group $i$'s input $\hat x_i$. Here $\hat x_i$ ranges over prefixes of histories on which the verifier returns (a property of $\hat x_i$ alone). This holds when $\mathsf{enc}$ is injective on tuples of every length (decode, truncate, re-encode). For leanVM it is proved in Lean [V: `group_stream_prefix`, `PQBridge.lean:1761`, branch `pq-bridge-v11`; L17 §5]; H3 alone does not give it, against review m2's guess (§3). It is what separates this setting from a transcript that absorbs a running digest of the history.
+- **(prefix)** For $j < i$, group $j$'s input $\hat x_j$ is a function of group $i$'s input $\hat x_i$. Here $\hat x_i$ ranges over group-start prefixes (event boundaries) of histories on which the verifier returns. That is a property of $\hat x_i$, the bytecode and the public-input digest; the bytecode enters through the IV's extraction, like the parse, so a change of it is charged as an IV-class flip (§6.5 (j)). This holds when $\mathsf{enc}$ is injective on tuples of every length (decode, truncate, re-encode). For leanVM it is proved in Lean [V: `group_stream_prefix`, `PQBridge.lean:1761`, branch `pq-bridge-v11`; L17 §5]; H3 alone does not give it, against review m2's guess (§3). It is what separates this setting from a transcript that absorbs a running digest of the history.
 - **The IOR** has relaxed round-by-round knowledge soundness with knowledge state $\mathsf{KState}$ and per-group error $\kappa^*$, grinding counted by Lemma G (O5 for leanVM).
 - **The commitment tuple is in the input:** $tic(\hat x)$, the IV commitment and the roots in $\hat x$ in absorption order, is a function of the query input $\hat x$.
 - **For the tree** (as in §8.2):
   - **H_rel** [I: the AROM gap];
   - **(depth)** (as in Theorem C and §8.2): every tree the analysis extracts has at most $N$ nodes, with $N \le N_d = (b^{d+1}-1)/(b-1)$ for fan-out $b$ and depth $d$;
   - **one guest program** for every node [V: `AggregateProof.verify` uses `guestBytecode`], so every node has the same $\mathsf{KState}$, $\kappa^*$, round oracles and $q_V$;
-  - **aggregation is sound classically** [I]. This includes the binding of the node statement's digest. In Model I the digest is an $H$-output, and a collision among the adversary's $t$ queries has probability $O(t^3/2^\sigma)$ (Zhandry's collision bound): for leanVM ($\sigma = 256$) about $2^{-76}$ at $t = 2^{60}$ before constants, as in §8.2; for Everbit ($\sigma \ge 320$) it is smaller. The theorem does not carry this term.
+  - **aggregation is sound classically** [I]. This includes the binding of the node statement's digest. In Model I the digest is an $H$-output, and a collision among the adversary's $t$ queries has probability $O(t^3/2^\sigma)$ (Zhandry's collision bound): for leanVM ($\sigma = 256$) about $2^{-76}$ at $t = 2^{60}$ before constants, as in §8.2; for Everbit at its crossing $t = 2^{90}$ it is about $2^{-50}$ ($\sigma = 320$) or $2^{-242}$ ($\sigma = 512$) before constants, so the provisional instance below must add it at $\sigma = 320$ (it does not move the crossing). The theorem does not carry this term.
 - **$V_T$** is the number of round oracles, which is the verifier's $T$-calls per proof. For leanVM $V_T = k$ by Lemma C1.
 
 **The extractor** is §7.9's, with the replay over $T$: query $U_{\mathsf{MultiExtract}}$ once on the proof's tuple, read the challenges from the verifier's replay, and run Thm. 6.10's $E_{\text{RRBR}}$ backwards.
 
 **The partitions, one per round.** Fix a round $i$, and hold the other round oracles $T_j$ ($j \ne i$) fixed as functions. For a database pair $(D_i, D_{VC})$, with $D_i$ the compressed database of $T_i$:
-- **Escaping entry:** a recorded entry $(\hat x, y) \in D_i$ is escaping if group $i$ flips $\mathsf{KState}$ from 0 to 1 on output $y$. The flip is judged at the partial transcript that $\hat x$ determines: the prover messages in $\hat x$, the earlier challenges $T_j(\hat x_j)$ from the fixed functions at $\hat x$'s prefixes (read off by (prefix)), and the strings $\Pi := \mathsf{MultiExtract}(tic(\hat x), D_{VC})$. The relation ranges over inputs $\hat x$ that are prefixes of a history on which the verifier returns, so (prefix) applies to each of them. Restricting it only shrinks each escape set.
+- **Escaping entry:** a recorded entry $(\hat x, y) \in D_i$ is escaping if group $i$ flips $\mathsf{KState}$ from 0 to 1 on output $y$. The flip is judged at the partial transcript that $\hat x$ determines: the prover messages in $\hat x$, the earlier challenges $T_j(\hat x_j)$ from the fixed functions at $\hat x$'s prefixes (read off by (prefix)), and the strings $\Pi := \mathsf{MultiExtract}(tic(\hat x), D_{VC})$. The relation ranges over inputs $\hat x$ that are group-start prefixes of a history on which the verifier returns, so (prefix) applies to each of them. Restricting it only shrinks each escape set.
 - **The parts:** $P_i^{(1)}$ means some recorded entry is escaping, and $P_i^{(2)}$ is the complement.
 - **Fixed within a block:** inside a $D_{VC}$-block the escape set is a fixed relation on pairs $(\hat x, y)$. It depends on no other entry of $D_i$, so $P_i$ is a relation partition (CDHZ Def. 6.5), as in the proof of CDHZ's Lemma 6.7 [V: review, against CDHZ].
 - **It covers every statement,** so it is the same event for one proof and for a whole tree: every node's round-$i$ query goes to $T_i$.
@@ -1498,14 +1503,14 @@ The tree, fan-out 32, $C = 80$:
 | Statement | Model | Status | Bits (bound $\le 1$, $C = 80$; constant 24 in brackets) |
 |---|---|---|---|
 | Theorem A_I, Thm. 11.3, at `982946bf6b` | two independent random oracles, quantum access | proved (uses CDHZ); O1 to O5 hold at the pin (§6.8) | **59.8** (60.7) |
-| Theorem A_I, direct | same, plus (prefix) | proved here on paper (§8.3); reviewed by an independent agent (2026-12-30) | **60.8** (61.7) |
+| Theorem A_I, direct | same, plus (prefix) | proved here on paper (§8.3); reviewed by an independent agent (2026-12-30; the v0.11 restriction checked 2026-12-31) | **60.8** (61.7) |
 | Theorem A_I at `ca09ce81` | same | proved (O1 to O5 done; L9 is formalization only) | 58.3 (59.2) |
 | Theorem Q2-II | transcript over one random function, forward quantum access | proved here on paper (§7.8) | $\kappa^{sr} \le 1$ up to $2^{60.84}$ at both `main` pins |
 | Theorem A_II | Model II (Lean's two-oracle model) plus an independent Keccak-256 | proved here on paper (§7.9); reviewed by an independent agent | **60.8** at both `main` pins (61.7); 59.3 at `ca09ce81` |
 | Theorem A_P | one permutation with quantum two-sided access (QRPM) | target; needs Q1 and Q2 | 58.3 with CDHZ's constants; 61.0 only with constant 8 |
 | Theorem C, $d = 1, 2, 3$, $b = 32$ | Model I under H_rel and (depth) | union bound (§8.1) | 57.3 / 54.8 / 52.3 |
 | Theorem C_II, $d \le 8$, $b = 32$ | Model II plus Keccak-256, under H_rel and (depth) | proved here on paper (§8.2); reviewed by an independent agent (2026-12-19) | **60.8** (61.7) |
-| Theorem C_I, $d \le 8$, $b = 32$ | Model I, under (prefix), H_rel and (depth) | proved here on paper (§8.3); reviewed by an independent agent (2026-12-30) | **60.8** (61.7) |
+| Theorem C_I, $d \le 8$, $b = 32$ | Model I, under (prefix), H_rel and (depth) | proved here on paper (§8.3); reviewed by an independent agent (2026-12-30; the v0.11 restriction checked 2026-12-31) | **60.8** (61.7) |
 | Grover attack | any | attack | ceiling: success 1/2 at $2^{63.65}$ ($2^{62.15}$ at `ca09ce81`) |
 | README | "128-bit ROM (64-bit QROM)" | no proof | |
 
@@ -1514,7 +1519,7 @@ The tree, fan-out 32, $C = 80$:
   - Recursion costs nothing at any depth up to 8 with 32 children per node, under H_rel and a bound on the number of nodes (the node statement has no depth counter).
   - Nothing is proved yet in the permutation model.
   - The README's 64 bits is about the attack ceiling ($2^{63.65}$), not a proved number.
-- **Context** [V, PR #760]: leanXMSS gets about 59 bits in the QRPM and leanSPHINCS about 52. The proved STARK figure sits about one bit below leanXMSS's.
+- **Context** [V, PR #760]: leanXMSS gets about 59 bits in the QRPM and leanSPHINCS about 52. The proved STARK figure is now above leanXMSS's: by 0.8 bits through Thm. 11.3 (59.84) and by 1.8 bits by the direct proofs (60.84). At `ca09ce81` (58.3) it sat about one bit below.
 
 ---
 
@@ -1536,7 +1541,7 @@ The tree, fan-out 32, $C = 80$:
 
 ---
 
-## 11. Tasks for Claude Code (refreshed after the `ca09ce81` report)
+## 11. Tasks for Claude Code (refreshed after the `ca09ce81` report; v0.11 items first)
 
 **Done in v0.11:**
 - **L17** (`l17-report.md`, commit `3fb2de3`): re-pin to `982946bf6b`; O1 to O5 re-checked (§6.8); branch `pq-bridge-v11`; (prefix) for returning histories in Lean (`group_stream_prefix`); `params_v04.py`, `repin_v11_check.py`.
@@ -1557,7 +1562,7 @@ The tree, fan-out 32, $C = 80$:
 - **L9 (formalization only):** the simulation theorem from `Compile.run` to `runHist`: the sponge state, or the log filtered by call site, plus a supply-shifting lemma.
 
 **Code checks:**
-- **L10, done** (`l10-report.md`). The results are in §6.5 (j): tree shapes are fixed before each root, the proof has no length fields, and $k_c = 6$.
+- **L10, done** (`l10-report.md`). The results are in §6.5 (j): tree shapes are fixed before each root, the proof has no length fields, and $k_c = 6$ at `ca09ce81` (7 at `982946bf6b`).
 - **L11 (sanity, optional).** `Transcript::merkle` skips the root comparison when `checked == false`, which is the unchecked replay (`transcript.rs:118`, `131-134`). Confirm, with file and line, that every public verify entry point accepts only after a pass with `checked == true`.
 - **L12 (for Theorem C; statement level done in v0.11, see above).** The recursion guest's verifier (`guests/`, `crates/aggregation`) is a separate implementation. Run L10's checks (a) to (c) on it. `aggregation/src/child.rs:16` calls `verifier::derive_config`, which suggests the same shape source [I].
 - **Lean (optional).** The Lean `pairUp` and Rust's `next == index ^ 1` agree on ascending, deduplicated positions. L10 inferred this; it is a small Lean lemma.
