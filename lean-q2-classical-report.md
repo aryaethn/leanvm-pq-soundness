@@ -559,3 +559,37 @@ The classical half of Theorem Q2-II — Lemmas A, B, C (mean and concentration),
 to the replay — is now formalized in Lean with no `sorry`, standard axioms only. The draft can
 cite every lemma and theorem name in this report and the fifth pass's as matching a completed,
 checked Lean proof.
+
+
+# 7th pass: draft PR #1547 rebased onto #1509's new head
+
+Branch `q2-model2-classical` of `aryaethn/VCV-io`, head **`de9c4db3`** (was `0879a5c7`), on **`d7d01c33f5d9`**, #1509's new head (was `cc9eba74`). Force-pushed with `--force-with-lease` pinned to the old head `0879a5c7`; this updates draft PR #1547. No comment was made on the PR.
+
+## Result
+
+- **The rebase was clean and changed nothing of ours.** #1509's new commit `d7d01c33` ("remove refuted unrestricted Merkle multi-extractability targets") touches only `VCVio/Quantum/VC/Merkle/PermMultiExtractable.lean` and `SharedMultiExtractable.lean` (12 insertions, 96 deletions). The nine commits of #1547 replayed with no conflict, and `git diff 0879a5c7 de9c4db3` over `VCVio/Quantum/Oracle/` and `VCVio.lean` is empty: the ten files under `VCVio/Quantum/Oracle/Permutation/` are byte-identical to the sixth pass's.
+- **Builds.** `lake build VCVio`: exit 0, **10,209 jobs**, no error (run alone, under a swap watchdog, peak 3.8 GB).
+- **No `sorry`, `admit` or `axiom` in the ten files** (`CombesExtension`, `DuplexSplit`, `DuplexSplitConcentration`, `DuplexSplitDatabase`, `DuplexSplitFlip`, `DuplexSplitMean`, `McDiarmid`, `McDiarmidHoeffding`, `RandomFunctionInTree`, `RandomFunctionOrbit`); text search, code lines only.
+- **Axioms** (`Lean.collectAxioms`, `lake env lean`), each `[propext, Classical.choice, Quot.sound]` only: `Quantum.lemmaC_mean`, `Quantum.lemmaC_concentration`, `Quantum.inTree_tail_target`, `Quantum.DuplexGrindingProtocol.flip_imp_escapeAt`, and the bridge to `IsRBREscapeBounded`: `Quantum.DuplexGrindingProtocol.escapeAt_iff_mem_escapeSet` (`DuplexSplitFlip.lean:369`, "`EscapeAt` is the event `IsRBREscapeBounded` bounds"), `IsRBREscapeBounded.density_escapeSet` (`:358`), `escapeAt_iff_replay` (`:386`), `mem_escapeSet`; also `flip_imp`.
+- **`sorry`s left in the library: 4 code lines in 3 files, all #1509's** (the sixth pass counted 6 in 4 files): `DuplexStateRestoration.lean:494`, `:516`, `Commutator.lean:100`, `PermMultiExtractable.lean:1353`. `d7d01c33` removed the two targets `SharedMerkle.shared_isMultiExtractableWith` (the draft's Lemma O4 target; "refuted in MuncleUscles/pq-theory#2155") and `PermMerkle.perm_merkle_multiExtractable_target` ("same unrestricted `ivExtract` issue", #2157), which took `SharedMultiExtractable.lean`'s one `sorry` and one of `PermMultiExtractable.lean`'s two.
+
+## Report only: does `lemmaC_concentration` need `[Zero Rate] [Nonempty Rate] [Nonempty Cap]`?
+
+`pq-theory#2138` enrolled the statement without these three instances. I did not change the PR. In a scratch file outside the repository (`import VCVio.Quantum.Oracle.Permutation.DuplexSplitConcentration`, the same `variable` line, then `omit [Zero Rate] [Nonempty Rate] [Nonempty Cap] in` before a copy of the theorem):
+
+- **The statement builds without them.** With the proof replaced by `sorry`, `lake env lean` gives exit 0 and the single warning "declaration uses `sorry`". `betaH`, `concY` and `pTreeBound` do not need the instances to be stated.
+- **The current proof does not build without them: 8 errors, all `failed to synthesize`, none before the proof's first line.** By class:
+  - `[Zero Rate]`, 4 sites: `concY_complement_density_le` (proof line 28), `betaH_bdd_diff` (60), `betaH_avgY_le` (65), `density_le_one` (68). These four helper lemmas carry `[Zero Rate]` in their own signatures, because it is in their files' `variable` line, **not because their statements mention `0`**. I did not test whether their proofs use it.
+  - `[Nonempty Cap]`, 2 sites: `Fintype.card_pos` for `Cap` (23) and `pTreeBound_nonneg` (25).
+  - `[Nonempty Rate]` (with `[Nonempty Cap]`), 2 sites, through `Nonempty (Rate × Cap)`: `Fintype.card_pos` for `Cap → Rate × Cap` (30), and `McDiarmid.combes_union_fun`'s `∀ i, Nonempty (α i)` (84).
+- **So yes, the proof uses all three**, at the eight sites above. **The statement is still true without them [I, not proved in Lean]**: if `Cap` is empty, `Fintype.card (Rate × Cap) = 0` and every division in the threshold is `x / 0 = 0`, `betaH B h = 0` for the one function, so `0 > threshold ≥ 0` is false and the filter is empty; if `Rate` is empty and `Cap` is not, the function space is empty, its card is 0 and the left side is `0/0 = 0 ≤` the right side. Either degenerate case gives a left side of 0 against a right side that is nonnegative. Dropping the instances would need those two cases split off, and `[Zero Rate]` removed from the four helpers (or from `lemmaC_concentration`'s context by another route). I did not do either.
+
+## Also noticed (not ours, not changed)
+
+- `VCVio/Quantum/VC/Merkle/PermMultiExtractable.lean:41` (#1509's docstring) says "`4` calls for 512 B level-0 leaves, `2` calls …": after leanVM #1289 a level-0 leaf is `8·lanes` bytes (33 to 64 words for every stack above `2^16`, so 2 to 4 calls), not 512 B (`l19-report.md` item 3).
+- The removed `shared_isMultiExtractableWith` was the Lean form of the draft's O4. The draft's O4 does not restate it unrestricted (it localizes the IV and fixes each tree's `(height, width)` before its root, `l19-report.md` item 3b), but nothing on the branch now states it; #1567 is the PR that carries "its localized-IV proof" according to `d7d01c33`'s message [I: I did not read #1567].
+
+## What the draft needs
+
+- Nothing changes in the statements of the classical half of Q2-II: every name in the fourth to sixth passes is as before, at `de9c4db3`.
+- Any sentence that cites `SharedMerkle.shared_isMultiExtractableWith` or `perm_merkle_multiExtractable_target` as an open target on #1509 is out of date (the draft v0.11 names neither).
